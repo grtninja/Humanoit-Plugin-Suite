@@ -166,7 +166,7 @@
       "name": "Humanoit Plugin Suite",
       "purpose": "Community integration recipes, inventory and validation; no second editor.",
       "role": "Catalog published; native plugins pending",
-      "license": "NOASSERTION"
+      "license": "MIT"
     },
     "azakhary/humanoit": {
       "name": "Humanoit",

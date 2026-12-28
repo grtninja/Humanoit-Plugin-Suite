@@ -11,7 +11,7 @@ The table is generated from the versioned recipe manifest; use `node tools/rende
 
 | Category | Public project | What it does | Integration status / boundary | Repository license |
 |---|---|---|---|---|
-| Forgekeeper integration | [Humanoit Plugin Suite](https://github.com/grtninja/Humanoit-Plugin-Suite) | Community integration recipes, inventory and validation; no second editor. | Catalog published; native plugins pending | Verify upstream |
+| Forgekeeper integration | [Humanoit Plugin Suite](https://github.com/grtninja/Humanoit-Plugin-Suite) | Community integration recipes, inventory and validation; no second editor. | Catalog published; native plugins pending | MIT |
 | Character editor | [Humanoit](https://github.com/azakhary/humanoit) | Host 3D character editor: anatomy, hair, materials, clothing and animation. | Host; existing | MIT |
 | Asset QA & exchange | [glTF Transform](https://github.com/donmccurdy/glTF-Transform) | Read, modify and optimize glTF/GLB assets. | Adapter candidate | MIT |
 | Asset QA & exchange | [glTF Validator](https://github.com/KhronosGroup/glTF-Validator) | Validate glTF/GLB format conformance. | Adapter candidate | Apache-2.0 |
@@ -84,7 +84,7 @@ These are original utility surfaces in this repository, separate from the upstre
 
 | Tool | Role | Run | Status |
 |---|---|---|---|
-| [GLB Layer Audit](tools/glb-layer-audit.py) | Read-only triangle crossing audit for two authored material surfaces in a GLB mesh | `python tools/glb-layer-audit.py --help` | Implemented; local geometry verification |
+| [GLB Layer Audit](tools/glb-layer-audit.py) | Read-only triangle crossing audit for two authored GLB material surfaces, in mesh-local or node-aware scene space | `python tools/glb-layer-audit.py --help` | Implemented; local geometry verification |
 | [Recipe Planner](tools/plan.mjs) | Validate and enumerate the modular integration contract without installing dependencies | `node tools/plan.mjs` | Implemented |
 | [Catalog Renderer and Coverage Checker](tools/render-catalog.mjs) | Generate this README table and verify exact manifest coverage without duplicate projects | `node tools/render-catalog.mjs --check` | Implemented |
 
@@ -96,7 +96,21 @@ The optional audit uses Python and NumPy; it does not install packages or modify
 python tools/glb-layer-audit.py model.glb --mesh 0 --surface-a Outer --surface-b Lining --fail-on-crossings
 ```
 
-Replace the mesh index and material names with those from your own asset. Optional inclusive accessor-row ranges can isolate exact garment components. JSON output counts candidate pairs and crossing triangles on both surfaces; exit 1 indicates crossings when requested, exit 2 indicates an invalid input or exhausted budget. This tool does **not** evaluate node transforms, skinning, coplanar overlap, cloth deformation over time or runtime asset acceptance. It is one diagnostic in a larger fit QA workflow, not a substitute for visual and motion validation. See `--help` for options.
+Replace the mesh index and material names with those from your own asset. Optional inclusive accessor-row ranges can isolate exact garment components. The default preserves mesh-local auditing: both surfaces are from the same mesh, before node transforms.
+
+For independently placed garments, instanced meshes, or layers stored on separate mesh nodes, opt into scene-space geometry:
+
+```sh
+python tools/glb-layer-audit.py model.glb --mesh 0 --surface-a Outer --surface-b Lining --apply-node-transforms --node-a 2 --node-b 5 --fail-on-crossings
+```
+
+Here node 2 references mesh 0; node 5 may reference another mesh. With no node selectors, the unique instance of mesh 0 is used for both. Select `--scene` when needed; the tool refuses ambiguously instanced mesh selection, invalid hierarchies, non-affine matrices and singular selected transforms. It composes authored glTF matrix/TRS transforms through the parent hierarchy, not animated transforms. JSON discloses coordinate space, scene, both meshes and nodes, candidate pairs and crossing triangles. Exit 1 means crossings when requested; exit 2 means invalid input or exhausted budget. This tool does **not** evaluate skinning, morph targets, coplanar overlap, cloth deformation over time or runtime asset acceptance. It is one diagnostic in a larger fit QA workflow, not a substitute for visual and motion validation. See `--help` for options.
+
+Run the self-contained synthetic regression fixtures (NumPy required; no external assets):
+
+```sh
+python -m unittest discover -s tests -v
+```
 
 ### Existing upstream contributions
 
@@ -122,3 +136,7 @@ The following changes are proposed in the Humanoit upstream repository; all list
 Help keep this a useful, attributable resource: add or correct a project using its canonical repository URL, purpose, license metadata, and **verified integration boundary**. See [CONTRIBUTING.md](CONTRIBUTING.md). Discover relevant projects through the linked table, official upstream documentation and community roundups, including [this 12-project character tooling roundup](https://x.com/alucardiox/status/2137607969303048631). Each external project retains its own authorship and license.
 
 Native editor plugin registration and comprehensive live validation remain in development. Do not install packages or apply source patches blindly. No character assets, private paths or restricted model weights are distributed.
+
+## License
+
+The original tools, catalog and documentation in this repository are available under the [MIT License](LICENSE). Linked third-party projects, models, data and assets are not relicensed; each retains its own terms.

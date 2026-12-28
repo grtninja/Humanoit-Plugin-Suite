@@ -20,4 +20,4 @@ node tools/plan.mjs
 
 Keep utilities locally runnable and narrowly scoped. Document inputs, outputs, dependencies, supported formats, failure behavior and limitations. Validate against authorized assets without committing those assets, proprietary model weights, private paths, credentials or personal data. A reproducible public fixture may be added only when its redistribution terms permit it.
 
-The catalog links independent projects. Preserve attribution. This repository does not currently declare a repository-level license; do not presume public visibility grants redistribution rights.
+The catalog links independent projects. Preserve attribution. Original contributions to this repository are provided under the [MIT License](LICENSE). Linked projects and their assets, data, models and weights retain their own terms; public visibility is not permission to redistribute them.
