@@ -1,18 +1,482 @@
 {
   "schemaVersion": 1,
-  "host": {"repository":"https://github.com/azakhary/humanoit","baseline":"1.4.0"},
+  "host": {
+    "repository": "https://github.com/azakhary/humanoit",
+    "baseline": "1.4.0"
+  },
   "modules": [
-    {"id":"asset-inventory","role":"Local GLB versioning, geometry validation, reuse","projects":["donmccurdy/glTF-Transform","KhronosGroup/glTF-Validator","assimp/assimp","mikedh/trimesh","isl-org/Open3D","elalish/manifold","microsoft/DirectXMesh"],"status":"adapter-candidate"},
-    {"id":"hands","role":"Hand anatomy and wrist/finger motion","projects":["kevintngo/handcraft"],"status":"reference","notes":"Native plugin targets UE 5.9; Blender/glTF exchange is the lower-impact path for UE 5.8."},
-    {"id":"hair","role":"Mesh-to-strand and groom workflow","projects":["vibegameengine/mesh-2-hair","thekesslereffect/groomlab","baitouwuya/any-hair"],"status":"mixed","notes":"Mesh-2-Hair source and bundled Studio Engine have different licenses."},
-    {"id":"garment-patterns","role":"Sewn fit and pattern generation","projects":["maria-korosteleva/GarmentCode","nodemode-dev/formfabric","MarcelloMorettoni/opensew-2","Style3D/design2garmentcode-impl","wangchenxu516/garmentcode_pattern_sampler_mcp"],"status":"adapter-candidate"},
-    {"id":"cloth","role":"Full garment simulation and collision","projects":["NVIDIA/warp","Ni-zav/nedo-blender","eDeveloperOZ/NeDO-Metal"],"status":"mixed"},
-    {"id":"cloth-research","role":"Experimental pattern draping","projects":["maria-korosteleva/NvidiaWarp-GarmentCode"],"status":"research-only","notes":"Noncommercial research/evaluation license; do not use in production."},
-    {"id":"body","role":"Anatomy and character generation reference","projects":["directed-games/charbaby","makehumancommunity/mpfb2","VGCLUB/facefit-mpfb"],"status":"adapter-candidate"},
-    {"id":"materials","role":"Procedural PBR, local authoring and imagery","projects":["RodZill4/material-maker","blender/blender","Comfy-Org/ComfyUI"],"status":"adapter-candidate"},
-    {"id":"rig-motion","role":"Rig exchange, retargeting and motion import","projects":["vrm-c/vrm-specification","pixiv/three-vrm","vrm-c/UniVRM","naruya/gvrm","WolvenKit/WolvenKit","koblavi/humanoit-ardy","nv-tlabs/ardy"],"status":"mixed"},
-    {"id":"editor-core","role":"Existing editor render/geometry/pose foundations","projects":["mrdoob/three.js","gkjohnson/three-mesh-bvh","zeux/meshoptimizer","google-ai-edge/mediapipe","facebookresearch/momentum","pytorch/pytorch","ziglang/zig","modelcontextprotocol/typescript-sdk"],"status":"upstream-documented"},
-    {"id":"neural-render","role":"Optional comparison viewport and WebGPU neural rendering","projects":["azakhary/humanoit"],"status":"upstream-pr","notes":"PR 195; separate model license and pinned local weights."},
-    {"id":"related-editors","role":"Interop/reference only; not dependencies","projects":["PopeyeP1ay/Humanoit-Character-Studio","K0KU20/Humanoit-Windows-Launcher","Skbindas/humanoit-rs","google/GNM","directed-games/Workbench"],"status":"reference"}
-  ]
+    {
+      "id": "asset-inventory",
+      "role": "Local GLB versioning, geometry validation, reuse",
+      "projects": [
+        "donmccurdy/glTF-Transform",
+        "KhronosGroup/glTF-Validator",
+        "assimp/assimp",
+        "mikedh/trimesh",
+        "isl-org/Open3D",
+        "elalish/manifold",
+        "microsoft/DirectXMesh"
+      ],
+      "status": "adapter-candidate"
+    },
+    {
+      "id": "hands",
+      "role": "Hand anatomy and wrist/finger motion",
+      "projects": [
+        "kevintngo/handcraft"
+      ],
+      "status": "reference",
+      "notes": "Native plugin targets UE 5.9; Blender/glTF exchange is the lower-impact path for UE 5.8."
+    },
+    {
+      "id": "hair",
+      "role": "Mesh-to-strand and groom workflow",
+      "projects": [
+        "vibegameengine/mesh-2-hair",
+        "thekesslereffect/groomlab",
+        "baitouwuya/any-hair"
+      ],
+      "status": "mixed",
+      "notes": "Mesh-2-Hair source and bundled Studio Engine have different licenses."
+    },
+    {
+      "id": "garment-patterns",
+      "role": "Sewn fit and pattern generation",
+      "projects": [
+        "maria-korosteleva/GarmentCode",
+        "nodemode-dev/formfabric",
+        "MarcelloMorettoni/opensew-2",
+        "Style3D/design2garmentcode-impl",
+        "wangchenxu516/garmentcode_pattern_sampler_mcp"
+      ],
+      "status": "adapter-candidate"
+    },
+    {
+      "id": "cloth",
+      "role": "Full garment simulation and collision",
+      "projects": [
+        "NVIDIA/warp",
+        "Ni-zav/nedo-blender",
+        "eDeveloperOZ/NeDO-Metal"
+      ],
+      "status": "mixed"
+    },
+    {
+      "id": "cloth-research",
+      "role": "Experimental pattern draping",
+      "projects": [
+        "maria-korosteleva/NvidiaWarp-GarmentCode"
+      ],
+      "status": "research-only",
+      "notes": "Noncommercial research/evaluation license; do not use in production."
+    },
+    {
+      "id": "body",
+      "role": "Anatomy and character generation reference",
+      "projects": [
+        "directed-games/charbaby",
+        "makehumancommunity/mpfb2",
+        "VGCLUB/facefit-mpfb"
+      ],
+      "status": "adapter-candidate"
+    },
+    {
+      "id": "materials",
+      "role": "Procedural PBR, local authoring and imagery",
+      "projects": [
+        "RodZill4/material-maker",
+        "blender/blender",
+        "Comfy-Org/ComfyUI"
+      ],
+      "status": "adapter-candidate"
+    },
+    {
+      "id": "rig-motion",
+      "role": "Rig exchange, retargeting and motion import",
+      "projects": [
+        "vrm-c/vrm-specification",
+        "pixiv/three-vrm",
+        "vrm-c/UniVRM",
+        "naruya/gvrm",
+        "WolvenKit/WolvenKit",
+        "koblavi/humanoit-ardy",
+        "nv-tlabs/ardy"
+      ],
+      "status": "mixed"
+    },
+    {
+      "id": "editor-core",
+      "role": "Existing editor render/geometry/pose foundations",
+      "projects": [
+        "mrdoob/three.js",
+        "gkjohnson/three-mesh-bvh",
+        "zeux/meshoptimizer",
+        "google-ai-edge/mediapipe",
+        "facebookresearch/momentum",
+        "pytorch/pytorch",
+        "ziglang/zig",
+        "modelcontextprotocol/typescript-sdk"
+      ],
+      "status": "upstream-documented"
+    },
+    {
+      "id": "neural-render",
+      "role": "Optional comparison viewport and WebGPU neural rendering",
+      "projects": [
+        "azakhary/humanoit"
+      ],
+      "status": "upstream-pr",
+      "notes": "PR 195; separate model license and pinned local weights."
+    },
+    {
+      "id": "related-editors",
+      "role": "Interop/reference only; not dependencies",
+      "projects": [
+        "PopeyeP1ay/Humanoit-Character-Studio",
+        "K0KU20/Humanoit-Windows-Launcher",
+        "Skbindas/humanoit-rs",
+        "google/GNM",
+        "directed-games/Workbench"
+      ],
+      "status": "reference"
+    },
+    {
+      "id": "blender-agent-tools",
+      "role": "Agent-assisted Blender authoring and QA",
+      "projects": [
+        "ahujasid/mcp-for-blender",
+        "EL4CTEO/blender-skills"
+      ],
+      "status": "reference",
+      "notes": "Third-party options; review agent skills and installed Blender compatibility independently."
+    },
+    {
+      "id": "rig-motion-research",
+      "role": "Game-compatible rigs and generated motion",
+      "projects": [
+        "Arminando/GameRig",
+        "nv-tlabs/kimodo"
+      ],
+      "status": "reference",
+      "notes": "Do not replace an existing production skeleton; verify Blender and motion-model licenses, retargeting and live deformation."
+    }
+  ],
+  "catalog": {
+    "grtninja/Humanoit-Plugin-Suite": {
+      "name": "Humanoit Plugin Suite",
+      "purpose": "Community integration recipes, inventory and validation; no second editor.",
+      "role": "Catalog published; native plugins pending",
+      "license": "NOASSERTION"
+    },
+    "azakhary/humanoit": {
+      "name": "Humanoit",
+      "purpose": "Host 3D character editor: anatomy, hair, materials, clothing and animation.",
+      "role": "Host; existing",
+      "license": "MIT"
+    },
+    "ahujasid/mcp-for-blender": {
+      "name": "MCP for Blender",
+      "purpose": "Third-party MCP integration for controlling an existing Blender session.",
+      "role": "External reference",
+      "license": "GPL-3.0"
+    },
+    "EL4CTEO/blender-skills": {
+      "name": "Blender Skills",
+      "purpose": "Agent workflow skills for modeling, UVs, rigging, materials, export and QA.",
+      "role": "External reference",
+      "license": "MIT"
+    },
+    "Arminando/GameRig": {
+      "name": "GameRig",
+      "purpose": "Rigify-based Blender game skeleton authoring and clean deform-bone exports.",
+      "role": "Compatibility candidate",
+      "license": "GPL-2.0"
+    },
+    "nv-tlabs/kimodo": {
+      "name": "Kimodo",
+      "purpose": "Text- and constraint-driven human or humanoid motion generation.",
+      "role": "Research reference; model terms separate",
+      "license": "Apache-2.0"
+    },
+    "donmccurdy/glTF-Transform": {
+      "name": "glTF Transform",
+      "purpose": "Read, modify and optimize glTF/GLB assets.",
+      "role": "Adapter candidate",
+      "license": "MIT"
+    },
+    "KhronosGroup/glTF-Validator": {
+      "name": "glTF Validator",
+      "purpose": "Validate glTF/GLB format conformance.",
+      "role": "Adapter candidate",
+      "license": "Apache-2.0"
+    },
+    "assimp/assimp": {
+      "name": "Assimp",
+      "purpose": "Import and exchange a variety of 3D model formats.",
+      "role": "Adapter candidate",
+      "license": "NOASSERTION"
+    },
+    "mikedh/trimesh": {
+      "name": "Trimesh",
+      "purpose": "Geometry inspection, topology and mesh processing in Python.",
+      "role": "Adapter candidate",
+      "license": "MIT"
+    },
+    "isl-org/Open3D": {
+      "name": "Open3D",
+      "purpose": "Point cloud and mesh processing.",
+      "role": "Adapter candidate",
+      "license": "NOASSERTION"
+    },
+    "elalish/manifold": {
+      "name": "Manifold",
+      "purpose": "Robust mesh topology and Boolean geometry.",
+      "role": "Adapter candidate",
+      "license": "Apache-2.0"
+    },
+    "microsoft/DirectXMesh": {
+      "name": "DirectXMesh",
+      "purpose": "Mesh processing for real-time graphics.",
+      "role": "Adapter candidate",
+      "license": "MIT"
+    },
+    "kevintngo/handcraft": {
+      "name": "Handcraft",
+      "purpose": "Hand motions and finger anatomy references; export via Blender/glTF.",
+      "role": "Reference; UE plugin targets 5.9",
+      "license": "MIT"
+    },
+    "vibegameengine/mesh-2-hair": {
+      "name": "Mesh-2-Hair",
+      "purpose": "Convert hair meshes to editable strand grooms.",
+      "role": "Mixed; source and Studio licenses differ",
+      "license": "MIT"
+    },
+    "thekesslereffect/groomlab": {
+      "name": "GroomLab",
+      "purpose": "Groom authoring and interchange reference.",
+      "role": "Candidate; verify adapter",
+      "license": "Apache-2.0"
+    },
+    "baitouwuya/any-hair": {
+      "name": "AnyHair",
+      "purpose": "Geometry-driven Blender groom and Unreal groom workflows.",
+      "role": "Candidate; verify adapter",
+      "license": "NOASSERTION"
+    },
+    "maria-korosteleva/GarmentCode": {
+      "name": "GarmentCode",
+      "purpose": "Parametric sewing patterns and garment design.",
+      "role": "Adapter candidate",
+      "license": "MIT"
+    },
+    "nodemode-dev/formfabric": {
+      "name": "FormFabric",
+      "purpose": "Local sewing patterns, draping and garment export.",
+      "role": "Adapter candidate",
+      "license": "Apache-2.0"
+    },
+    "MarcelloMorettoni/opensew-2": {
+      "name": "OpenSew2",
+      "purpose": "Blender clothing and garment pattern design.",
+      "role": "Adapter candidate",
+      "license": "GPL-3.0"
+    },
+    "Style3D/design2garmentcode-impl": {
+      "name": "Design2GarmentCode",
+      "purpose": "Research implementation for translating designs into parametric patterns.",
+      "role": "Research/adapter candidate",
+      "license": "MIT"
+    },
+    "wangchenxu516/garmentcode_pattern_sampler_mcp": {
+      "name": "GarmentCode Pattern Sampler MCP",
+      "purpose": "MCP route for sampling garment patterns.",
+      "role": "Adapter candidate",
+      "license": "NOASSERTION"
+    },
+    "NVIDIA/warp": {
+      "name": "NVIDIA Warp",
+      "purpose": "GPU simulation and numerical computation framework.",
+      "role": "Candidate; verify actual hardware path",
+      "license": "Apache-2.0"
+    },
+    "Ni-zav/nedo-blender": {
+      "name": "NeDO Blender",
+      "purpose": "Neural deformable cloth and soft-body simulation in Blender.",
+      "role": "Research/adapter candidate",
+      "license": "NOASSERTION"
+    },
+    "eDeveloperOZ/NeDO-Metal": {
+      "name": "NeDO Metal",
+      "purpose": "NeDO deformation research reference.",
+      "role": "Research reference",
+      "license": "Apache-2.0"
+    },
+    "maria-korosteleva/NvidiaWarp-GarmentCode": {
+      "name": "NVIDIA Warp GarmentCode",
+      "purpose": "Experimental garment draping implementation.",
+      "role": "Research only; restricted evaluation license",
+      "license": "NOASSERTION"
+    },
+    "directed-games/charbaby": {
+      "name": "Charbaby",
+      "purpose": "Local image-based character creation and anatomy reference.",
+      "role": "Adapter candidate",
+      "license": "MIT"
+    },
+    "makehumancommunity/mpfb2": {
+      "name": "MPFB2",
+      "purpose": "Procedural human-body generation for Blender.",
+      "role": "Adapter candidate",
+      "license": "NOASSERTION"
+    },
+    "VGCLUB/facefit-mpfb": {
+      "name": "FaceFit MPFB",
+      "purpose": "Fit MPFB head geometry to reference photographs.",
+      "role": "Adapter candidate",
+      "license": "GPL-3.0"
+    },
+    "RodZill4/material-maker": {
+      "name": "Material Maker",
+      "purpose": "Procedural material and texture authoring.",
+      "role": "Adapter candidate",
+      "license": "MIT"
+    },
+    "blender/blender": {
+      "name": "Blender",
+      "purpose": "General 3D modeling, rigging, materials, simulation and export.",
+      "role": "External authoring tool",
+      "license": "NOASSERTION"
+    },
+    "Comfy-Org/ComfyUI": {
+      "name": "ComfyUI",
+      "purpose": "Node-based local image and model workflows.",
+      "role": "Adapter candidate; workflow/model terms separate",
+      "license": "GPL-3.0"
+    },
+    "vrm-c/vrm-specification": {
+      "name": "VRM specification",
+      "purpose": "Avatar format and extension definitions.",
+      "role": "Format reference",
+      "license": "NOASSERTION"
+    },
+    "pixiv/three-vrm": {
+      "name": "three-vrm",
+      "purpose": "VRM support for Three.js.",
+      "role": "Interop candidate",
+      "license": "MIT"
+    },
+    "vrm-c/UniVRM": {
+      "name": "UniVRM",
+      "purpose": "VRM format implementation for Unity.",
+      "role": "Interop candidate",
+      "license": "MIT"
+    },
+    "naruya/gvrm": {
+      "name": "gVRM",
+      "purpose": "Gaussian-avatar format and related interoperability.",
+      "role": "Research/interop reference",
+      "license": "MIT"
+    },
+    "WolvenKit/WolvenKit": {
+      "name": "WolvenKit",
+      "purpose": "REDengine asset tools; use only authorized source assets.",
+      "role": "Interop reference",
+      "license": "GPL-3.0"
+    },
+    "koblavi/humanoit-ardy": {
+      "name": "Humanoit ARDY provider",
+      "purpose": "Humanoit motion-provider adapter for NVIDIA ARDY.",
+      "role": "External adapter; weights not included",
+      "license": "MIT"
+    },
+    "nv-tlabs/ardy": {
+      "name": "NVIDIA ARDY",
+      "purpose": "Interactive human-motion generation research and inference.",
+      "role": "Research reference; verify model terms",
+      "license": "Apache-2.0"
+    },
+    "mrdoob/three.js": {
+      "name": "Three.js",
+      "purpose": "Browser 3D rendering and asset presentation.",
+      "role": "Upstream-documented foundation",
+      "license": "MIT"
+    },
+    "gkjohnson/three-mesh-bvh": {
+      "name": "three-mesh-bvh",
+      "purpose": "Accelerated spatial queries and raycasts for Three.js meshes.",
+      "role": "Upstream-documented foundation",
+      "license": "MIT"
+    },
+    "zeux/meshoptimizer": {
+      "name": "meshoptimizer",
+      "purpose": "Mesh optimization and compression.",
+      "role": "Upstream-documented foundation",
+      "license": "MIT"
+    },
+    "google-ai-edge/mediapipe": {
+      "name": "MediaPipe",
+      "purpose": "Media perception and pose-related processing.",
+      "role": "Upstream-documented foundation",
+      "license": "Apache-2.0"
+    },
+    "facebookresearch/momentum": {
+      "name": "Momentum",
+      "purpose": "Kinematic motion and numerical optimization.",
+      "role": "Upstream-documented foundation",
+      "license": "MIT"
+    },
+    "pytorch/pytorch": {
+      "name": "PyTorch",
+      "purpose": "Tensor computation and machine learning.",
+      "role": "Upstream-documented foundation",
+      "license": "NOASSERTION"
+    },
+    "ziglang/zig": {
+      "name": "Zig",
+      "purpose": "Systems-language tooling; GitHub repository directs visitors to Codeberg.",
+      "role": "Upstream-documented reference",
+      "license": "MIT"
+    },
+    "modelcontextprotocol/typescript-sdk": {
+      "name": "MCP TypeScript SDK",
+      "purpose": "Model Context Protocol clients and servers.",
+      "role": "Upstream-documented foundation",
+      "license": "NOASSERTION"
+    },
+    "PopeyeP1ay/Humanoit-Character-Studio": {
+      "name": "Humanoit Character Studio",
+      "purpose": "Independent related character editor and motion capture workflow.",
+      "role": "Reference; not a dependency",
+      "license": "MIT"
+    },
+    "K0KU20/Humanoit-Windows-Launcher": {
+      "name": "Humanoit Windows Launcher",
+      "purpose": "Independent Windows launch workflow.",
+      "role": "Reference; not a dependency",
+      "license": "MIT"
+    },
+    "Skbindas/humanoit-rs": {
+      "name": "humanoit-rs",
+      "purpose": "Independent Rust character-engine and motion-interop implementation.",
+      "role": "Reference; not a dependency",
+      "license": "NOASSERTION"
+    },
+    "google/GNM": {
+      "name": "Google GNM",
+      "purpose": "Parametric head modeling and facial-perception research.",
+      "role": "Research/interop reference",
+      "license": "Apache-2.0"
+    },
+    "directed-games/Workbench": {
+      "name": "Workbench",
+      "purpose": "Independent agent-assisted game and character authoring workflows.",
+      "role": "Reference; not a dependency",
+      "license": "GPL-3.0"
+    }
+  },
+  "catalogMeta": {
+    "verifiedPublicOn": "2026-12-28",
+    "suite": "grtninja/Humanoit-Plugin-Suite"
+  }
 }
