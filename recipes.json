@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "host": {"repository":"https://github.com/azakhary/humanoit","baseline":"1.4.0"},
+  "modules": [
+    {"id":"asset-inventory","role":"Local GLB versioning, geometry validation, reuse","projects":["donmccurdy/glTF-Transform","KhronosGroup/glTF-Validator","assimp/assimp","mikedh/trimesh","isl-org/Open3D","elalish/manifold","microsoft/DirectXMesh"],"status":"adapter-candidate"},
+    {"id":"hands","role":"Hand anatomy and wrist/finger motion","projects":["kevintngo/handcraft"],"status":"reference","notes":"Native plugin targets UE 5.9; Blender/glTF exchange is the lower-impact path for UE 5.8."},
+    {"id":"hair","role":"Mesh-to-strand and groom workflow","projects":["vibegameengine/mesh-2-hair","thekesslereffect/groomlab","baitouwuya/any-hair"],"status":"mixed","notes":"Mesh-2-Hair source and bundled Studio Engine have different licenses."},
+    {"id":"garment-patterns","role":"Sewn fit and pattern generation","projects":["maria-korosteleva/GarmentCode","nodemode-dev/formfabric","MarcelloMorettoni/opensew-2","Style3D/design2garmentcode-impl","wangchenxu516/garmentcode_pattern_sampler_mcp"],"status":"adapter-candidate"},
+    {"id":"cloth","role":"Full garment simulation and collision","projects":["NVIDIA/warp","Ni-zav/nedo-blender","eDeveloperOZ/NeDO-Metal"],"status":"mixed"},
+    {"id":"cloth-research","role":"Experimental pattern draping","projects":["maria-korosteleva/NvidiaWarp-GarmentCode"],"status":"research-only","notes":"Noncommercial research/evaluation license; do not use in production."},
+    {"id":"body","role":"Anatomy and character generation reference","projects":["directed-games/charbaby","makehumancommunity/mpfb2","VGCLUB/facefit-mpfb"],"status":"adapter-candidate"},
+    {"id":"materials","role":"Procedural PBR, local authoring and imagery","projects":["RodZill4/material-maker","blender/blender","Comfy-Org/ComfyUI"],"status":"adapter-candidate"},
+    {"id":"rig-motion","role":"Rig exchange, retargeting and motion import","projects":["vrm-c/vrm-specification","pixiv/three-vrm","vrm-c/UniVRM","naruya/gvrm","WolvenKit/WolvenKit","koblavi/humanoit-ardy","nv-tlabs/ardy"],"status":"mixed"},
+    {"id":"editor-core","role":"Existing editor render/geometry/pose foundations","projects":["mrdoob/three.js","gkjohnson/three-mesh-bvh","zeux/meshoptimizer","google-ai-edge/mediapipe","facebookresearch/momentum","pytorch/pytorch","ziglang/zig","modelcontextprotocol/typescript-sdk"],"status":"upstream-documented"},
+    {"id":"neural-render","role":"Optional comparison viewport and WebGPU neural rendering","projects":["azakhary/humanoit"],"status":"upstream-pr","notes":"PR 195; separate model license and pinned local weights."},
+    {"id":"related-editors","role":"Interop/reference only; not dependencies","projects":["PopeyeP1ay/Humanoit-Character-Studio","K0KU20/Humanoit-Windows-Launcher","Skbindas/humanoit-rs","google/GNM","directed-games/Workbench"],"status":"reference"}
+  ]
+}
