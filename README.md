@@ -1,6 +1,6 @@
 # Humanoit Plugin Suite
 
-A private Forgekeeper Studios recipe repository for building on the Humanoit editor. Humanoit remains the host; plugins and external adapters extend its workflow without duplicating character assets or creating a second editor.
+A community-maintained Forgekeeper Studios recipe catalog for building on the Humanoit editor. Humanoit remains the host; plugins and external adapters extend its workflow without duplicating character assets or creating a second editor.
 
 ## Recipe contract
 
@@ -12,13 +12,14 @@ A private Forgekeeper Studios recipe repository for building on the Humanoit edi
 - Preserve upstream licensing and keep model/data licenses separate from code.
 - Ensure local renderer, garment layers, rig, animation and MCP behavior survive updates.
 
-`recipes.json` is the starting inventory. Run `node tools/plan.mjs` to list modules and readiness without installing or modifying anything. The manifest specifies integration targets, not claims of live installation. Existing Toolkit adapters must be extracted and generalized before activation; no private character data or machine-specific paths belong in this repository.
+`recipes.json` is the starting inventory. Run `node tools/plan.mjs` to list modules and readiness without installing or modifying anything. The manifest specifies integration targets, not claims of live installation. External adapters must be independently verified before activation. No character assets, proprietary model weights or machine-specific paths are distributed here.
 
 ## Existing work
 
 - Humanoit upstream: https://github.com/azakhary/humanoit
 - Existing neural viewport contribution: https://github.com/azakhary/humanoit/pull/195
 - 4K maps, opaque cutouts, workspace identity, folder chooser: PRs 199–202.
-- Existing local Avatar Toolkit modules: garment fit and source asset inspection, motion catalogs, neural viewport routes, model editing, and mod intake. Migrate the general-purpose code only.
+- Planned adapters: garment fit and source asset inspection, motion catalogs, neural viewport routes, model editing, and local asset intake.
 
 Native editor plugin registration and live validation are not yet complete. Do not apply source patches or install packages blindly.
+
