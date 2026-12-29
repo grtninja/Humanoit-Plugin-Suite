@@ -248,6 +248,35 @@ def _views(glb):
     return parsed
 
 
+def _reject_meshopt_aliases(glb, target_view, buffer_index, offset, length):
+    # EXT_meshopt_compression overrides the parent bufferView's source
+    # buffer/range. The ordinary fallback bufferView may be disjoint.
+    buffers = glb.doc["buffers"]
+    for i, view in enumerate(glb.doc["bufferViews"]):
+        extensions = view.get("extensions", {})
+        if not isinstance(extensions, dict) or "EXT_meshopt_compression" not in extensions:
+            continue
+        compressed = extensions["EXT_meshopt_compression"]
+        label = f"bufferView {i} EXT_meshopt_compression"
+        if not isinstance(compressed, dict):
+            raise ValueError(f"{label} must be an object")
+        source_buffer = _integer(compressed.get("buffer"), label + " buffer")
+        source_offset = _integer(compressed.get("byteOffset", 0), label + " byteOffset")
+        source_length = _integer(compressed.get("byteLength"), label + " byteLength")
+        if source_buffer >= len(buffers):
+            raise ValueError(f"{label} references an undeclared buffer")
+        if not isinstance(buffers[source_buffer], dict):
+            raise ValueError(f"{label} source buffer must be an object")
+        source_declared = _integer(buffers[source_buffer].get("byteLength"), label + " buffer byteLength")
+        if source_length == 0 or source_offset + source_length > source_declared:
+            raise ValueError(f"{label} is empty or exceeds its declared buffer")
+        if i == target_view:
+            raise ValueError(f"{label} is on the selected image bufferView; decoded and fallback bytes are not interchangeable")
+        if (source_buffer == buffer_index and
+                max(offset, source_offset) < min(offset + length, source_offset + source_length)):
+            raise ValueError(f"{label} source overlaps target image allocation")
+
+
 def _referenced_view(value, target):
     if type(value) is int:
         return value == target
@@ -452,6 +481,7 @@ def assert_patch_ready(glb, image_index, *, allow_shared_image=False):
                     raise ValueError(f"Accessor {accessor_index} sparse {part} bufferView is out of range")
                 if sparse_view == view_index:
                     raise ValueError(f"Target bufferView is referenced by accessor {accessor_index} sparse {part}")
+    _reject_meshopt_aliases(glb, view_index, buffer_index, offset, allocated)
     if _extension_references(glb.doc, view_index):
         raise ValueError("Target bufferView is referenced by an extension bufferView pointer")
     bindings = image_bindings(glb.doc, image_index)

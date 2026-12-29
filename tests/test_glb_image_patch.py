@@ -23,10 +23,10 @@ def png(width=2, height=3, payload=b"pixel"):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(payload)) + chunk(b"IEND", b"")
 
 
-def make_glb(image_bytes=None, view_length=None, *, views=None, images=None, accessors=None, extensions=None, unknown=None, unicode_json=False, textures=None, materials=None):
+def make_glb(image_bytes=None, view_length=None, *, views=None, images=None, accessors=None, extensions=None, unknown=None, unicode_json=False, textures=None, materials=None, extra_binary=b""):
     image_bytes = png() if image_bytes is None else image_bytes
     padded = image_bytes + bytes(max(0, (4 - len(image_bytes) % 4) % 4))
-    binary = bytearray(padded)
+    binary = bytearray(padded + extra_binary)
     if view_length is None:
         view_length = len(image_bytes)
     if views is None:
@@ -125,6 +125,7 @@ class GlbImagePatchTests(unittest.TestCase):
         self.assertIn("other image", " ".join(report["images"][0]["reasons"]))
 
     def test_resolves_single_core_and_extension_texture_binding(self):
+        # Structural pointer fixture; the PNG is not a conformant WebP payload.
         self.source.write_bytes(make_glb(
             textures=[{"extensions": {"EXT_texture_webp": {"source": 0}}}],
             materials=[{"extensions": {"KHR_materials_clearcoat": {
@@ -346,6 +347,52 @@ class GlbImagePatchTests(unittest.TestCase):
             self.source.write_bytes(make_glb(accessors=accessors))
             with self.subTest(accessors=accessors):
                 self.assert_not_ready("accessor")
+
+    def test_meshopt_direct_compressed_source_overlap_is_refused_even_with_opt_in(self):
+        image = png()
+        aligned = (len(image) + 3) & ~3
+        self.source.write_bytes(make_glb(
+            views=[{"buffer": 0, "byteOffset": 0, "byteLength": len(image)},
+                   {"buffer": 0, "byteOffset": aligned, "byteLength": 16,
+                    "extensions": {"EXT_meshopt_compression": {
+                        "buffer": 0, "byteLength": len(image), "byteStride": 4,
+                        "count": 4, "mode": "ATTRIBUTES"}}}],
+            extra_binary=bytes(16)))
+        # Structural metadata fixture, not a valid decoded compressed mesh.
+        self.assert_not_ready("EXT_meshopt_compression.*overlap")
+        with mod.GlbFile.open(self.source) as glb:
+            with self.assertRaisesRegex(ValueError, "EXT_meshopt_compression.*overlap"):
+                mod.assert_patch_ready(glb, 0, allow_shared_image=True)
+
+    def test_meshopt_on_image_view_is_not_a_raw_image_patch(self):
+        image = png()
+        aligned = (len(image) + 3) & ~3
+        self.source.write_bytes(make_glb(
+            views=[{"buffer": 0, "byteOffset": 0, "byteLength": len(image),
+                    "extensions": {"EXT_meshopt_compression": {
+                        "buffer": 0, "byteOffset": aligned, "byteLength": 16,
+                        "byteStride": 4, "count": 4, "mode": "ATTRIBUTES"}}}],
+            extra_binary=bytes(16)))
+        self.assert_not_ready("EXT_meshopt_compression.*selected image bufferView")
+
+    def test_meshopt_disjoint_source_remains_patchable_and_bad_bounds_fail(self):
+        image = png()
+        aligned = (len(image) + 3) & ~3
+        for offset, length, ready in [(aligned + 16, 16, True),
+                                      (aligned + 16, 17, False)]:
+            self.source.write_bytes(make_glb(
+                views=[{"buffer": 0, "byteOffset": 0, "byteLength": len(image)},
+                       {"buffer": 0, "byteOffset": aligned, "byteLength": 16,
+                        "extensions": {"EXT_meshopt_compression": {
+                            "buffer": 0, "byteOffset": offset, "byteLength": length,
+                            "byteStride": 4, "count": 4, "mode": "ATTRIBUTES"}}}],
+                extra_binary=bytes(32)))
+            with self.subTest(offset=offset, length=length), mod.GlbFile.open(self.source) as glb:
+                if ready:
+                    self.assertEqual(mod.assert_patch_ready(glb, 0)["data"], image)
+                else:
+                    with self.assertRaisesRegex(ValueError, "EXT_meshopt_compression.*exceeds"):
+                        mod.assert_patch_ready(glb, 0)
 
     def test_patch_rejects_extension_buffer_view_references(self):
         self.source.write_bytes(make_glb(extensions={"VENDOR_demo": {"nested": {"bufferView": 0}}}))
