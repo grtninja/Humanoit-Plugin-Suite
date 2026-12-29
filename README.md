@@ -104,6 +104,19 @@ These are original utility surfaces in this repository, separate from the upstre
 | [Recipe Planner](tools/plan.mjs) | Validate and enumerate the modular integration contract without installing dependencies | `node tools/plan.mjs` | Implemented |
 | [Catalog Renderer and Coverage Checker](tools/render-catalog.mjs) | Generate this README table and verify exact manifest coverage without duplicate projects | `node tools/render-catalog.mjs --check` | Implemented |
 
+### GLB Embedded PNG Image Patch
+
+`tools/glb-image-patch.py` is a standard-library-only, offline GLB 2 utility. It inspects embedded image indices, MIME types, SHA256 digests and lengths, and reports whether each image can be replaced safely. `compare` reports image digest changes by index; the optional non-image bufferView digest multiset is a conservative byte comparison, **not semantic rig parity**.
+
+```sh
+python tools/glb-image-patch.py inspect model.glb
+python tools/glb-image-patch.py compare before.glb after.glb --nonimage-bufferViews
+python tools/glb-image-patch.py replace-image model.glb --index 0 \
+  --expected-old-sha256 OLD_IMAGE_SHA256 --png replacement.png --output model-patched.glb
+```
+
+For a PNG already embedded in another GLB, use `--source-glb donor.glb --source-image-index 2` instead of `--png`. Replacement requires an exact expected old-image digest, valid PNG structure and CRCs, matching dimensions, and a replacement no larger than the existing allocation. The output must be a new path. JSON and BIN chunk positions and GLB size stay fixed; a shorter image updates only its bufferView `byteLength` and zeroes the retired allocation tail. Shared, overlapping or accessor/extension-referenced views are refused. Unknown chunks and JSON extensions are preserved. This is a byte-level image utility, not a geometry, rig, animation or runtime validator.
+
 ### GLB Layer Audit
 
 The optional audit uses Python and NumPy; it does not install packages or modify the GLB. It checks noncoplanar interior triangle crossings in two named material surfaces of the same mesh-local coordinate space.
