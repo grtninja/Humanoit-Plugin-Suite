@@ -98,3 +98,21 @@ test('duplicate catalog or contribution block markers are rejected',t=>{
     assert.match(duplicate.stderr,error);
   }
 });
+
+test('new reviewed entries retain immutable pins and separate verification date',t=>{
+  const {manifest,save,run,temp}=fixture(t);
+  const items=Object.entries(manifest.catalog).filter(([,x])=>x.review);
+  assert.equal(items.length,5);
+  const readme=readFileSync(join(temp,'README.md'),'utf8');
+  for(const [id,entry] of items){
+    assert.ok(readme.includes('https://github.com/'+id+'/tree/'+entry.review.commit));
+    assert.ok(readme.includes('reviewed '+entry.review.checkedOn));
+  }
+  assert.match(readme,/52 checked on 2026-12-28; 5 additional repositories/);
+  const [id]=items[0];
+  manifest.catalog[id].review.commit='main';
+  save(manifest);
+  const result=run('--check');
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/Invalid source review/);
+});

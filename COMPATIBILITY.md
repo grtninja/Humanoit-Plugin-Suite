@@ -11,3 +11,5 @@ This is an independent community catalog, not an official Humanoit distribution 
 - Do not download models requiring a publisher agreement as part of automated installation.
 
 The catalog planner is dependency-free; run with Node.js 22 or newer. It does not download, execute, or install the listed software.
+
+The five individually pinned character-research additions are reference/watch/hold entries, not installed adapters. The original landmark-residual utility uses Node.js only and accepts registered coordinate JSON, not raw portraits or models. It uses caller-supplied gates and does not certify character identity, rig validity, or native import.

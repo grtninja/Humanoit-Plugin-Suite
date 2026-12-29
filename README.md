@@ -7,7 +7,7 @@ The tooling catalog and upstream contribution table are generated from the versi
 <!-- BEGIN GENERATED TOOL CATALOG -->
 ## Public ecosystem tooling catalog
 
-**52 public repositories** checked on 2026-12-28. Each link goes to the project’s own repository. The table describes catalog roles, not claims that each tool is installed, compatible or integrated. License labels are repository metadata only; verify code, model, data, asset and distribution terms separately. “Verify upstream” is not an open-source license grant.
+**57 public repositories:** 52 checked on 2026-12-28; 5 additional repositories reviewed at the pinned commits and dates linked below. Each link goes to the project’s own repository. The table describes catalog roles, not claims that each tool is installed, compatible or integrated. License labels are repository metadata only; verify code, model, data, asset and distribution terms separately. “Verify upstream” is not an open-source license grant.
 
 | Category | Public project | What it does | Integration status / boundary | Repository license |
 |---|---|---|---|---|
@@ -63,8 +63,23 @@ The tooling catalog and upstream contribution table are generated from the versi
 | Blender agent tools | [Blender Skills](https://github.com/EL4CTEO/blender-skills) | Agent workflow skills for modeling, UVs, rigging, materials, export and QA. | External reference | MIT |
 | Rig & motion | [GameRig](https://github.com/Arminando/GameRig) | Rigify-based Blender game skeleton authoring and clean deform-bone exports. | Compatibility candidate | GPL-2.0 |
 | Rig & motion | [Kimodo](https://github.com/nv-tlabs/kimodo) | Text- and constraint-driven human or humanoid motion generation. | Research reference; model terms separate | Apache-2.0 |
+| Rig & motion | [Kimodo Rust](https://github.com/Skbindas/kimodo-rs) | Experimental motion parsing, kinematic demo and GLB bake. | Hold; no LICENSE file, invalid hierarchy and no skin in tested auto-rig bake ([reviewed 2026-12-29 @ a01ddd7](https://github.com/Skbindas/kimodo-rs/tree/a01ddd7757b002b70f76c390f1b1b8a26de53f9f)) | Verify upstream |
+| Character research | [Humanoit GNM experimental engine](https://github.com/MiniDraco/humanoit-gnm) | GNM body, identity and rig implementation; independent engine experiment. | Reference only; CI failed at checked head; engine and export parity unverified ([reviewed 2026-12-29 @ e621f01](https://github.com/MiniDraco/humanoit-gnm/tree/e621f01d2296ecd0ea199cdaf387ded1ba2e8e44)) | MIT |
+| Character research | [Game Human Characters](https://github.com/yacaeh/game-human-characters) | Agent workflow for NPC face recipes, multi-view fitting and groom diagnostics. | Workflow reference; not an installed or hero-character pipeline ([reviewed 2026-12-29 @ 07da2a7](https://github.com/yacaeh/game-human-characters/tree/07da2a7a3e51363ef0b877644cfd61e46b5287ab)) | MIT |
+| Character research | [ComfyUI MeRiTA](https://github.com/Burgstall-labs/ComfyUI-MeRiTA) | Experimental sheet-to-character generation and motion-driven rigging. | External research; static unrigged input only; model rights and VRAM separate ([reviewed 2026-12-29 @ e8ee98d](https://github.com/Burgstall-labs/ComfyUI-MeRiTA/tree/e8ee98d9e7de230e966d42ba50244e18dddc598a)) | AGPL-3.0 |
+| Deployment & printing | [Kasm Humanoit](https://github.com/sullyschoice/kasm-humanoit) | Browser-hosted deployment and print workflow. | Watch; image CI and synthetic print checks only; no detected license ([reviewed 2026-12-29 @ d30d047](https://github.com/sullyschoice/kasm-humanoit/tree/d30d04715ebc6df9cbef55013a6095dcb0547bb3)) | Verify upstream |
 
 <!-- END GENERATED TOOL CATALOG -->
+
+### Reviewed character research candidates
+
+These five source reviews identify narrow opportunities for original, model-free validation; none changes the current character engine, rig, assets or installation.
+
+- **Humanoit GNM:** the independent engine experiment ships a GNM body and identity modes, but its [checked CI run failed](https://github.com/MiniDraco/humanoit-gnm/actions/runs/52485151440), and face/hair and game-ready export parity are not established. Keep the existing rig; follow [upstream GNM PR #150](https://github.com/azakhary/humanoit/pull/150) and validate semantic joint and foot-contact measurements independently.
+- **Game Human Characters:** 24/24 published roster recipes were deterministic in a model-free source check. This is an NPC workflow reference, not a validated hero asset pipeline. Useful concepts include registered multi-view landmark residuals and groom-tip recovery measurements; do not copy its automated editor mutations or replace existing facial topology.
+- **MeRiTA:** [v0.2.0](https://github.com/Burgstall-labs/ComfyUI-MeRiTA/releases/tag/v0.2.0) is external image-to-character research, licensed AGPL-3.0-or-later for its software. The model-free character-folder test rejected existing rigged input as designed; no inference or native import was validated. Model rights and author-reported GPU memory demands (27 GB generation, higher for some head operations) are independent gates. Foot-contact, garment-clearance and hand-stability tests are useful ideas, without copying the implementation.
+- **Kasm Humanoit:** watch, rather than integrate. [CI at the checked head](https://github.com/sullyschoice/kasm-humanoit/actions/runs/52545810796) built two deployment images and exercised synthetic print workflow checks. No local deployment, actual print or detected license was established.
+- **Kimodo Rust:** hold production integration. Its Cargo/README metadata declares Apache-2.0 but the checked tree lacks a LICENSE file. An offline CLI bake of a valid tiny nested GLB reported a rig while producing zero skins and a duplicate parent; MCP motion generation is a kinematic demo. Require hierarchy, actual skin binding, rest-basis retargeting and contact validation before any use on a character.
 
 ## Recipe contract
 
@@ -85,6 +100,7 @@ These are original utility surfaces in this repository, separate from the upstre
 | Tool | Role | Run | Status |
 |---|---|---|---|
 | [GLB Layer Audit](tools/glb-layer-audit.py) | Read-only triangle crossing audit for two authored GLB material surfaces, in mesh-local or node-aware scene space | `python tools/glb-layer-audit.py --help` | Implemented; local geometry verification |
+| [Multi-view Landmark Residual](tools/landmark-residual.mjs) | Read-only registered 2D landmark error reporting, per-view RMS/max gates and signed offsets | `node tools/landmark-residual.mjs tests/landmark-residual-fixture.json` | Implemented; synthetic validation only |
 | [Recipe Planner](tools/plan.mjs) | Validate and enumerate the modular integration contract without installing dependencies | `node tools/plan.mjs` | Implemented |
 | [Catalog Renderer and Coverage Checker](tools/render-catalog.mjs) | Generate this README table and verify exact manifest coverage without duplicate projects | `node tools/render-catalog.mjs --check` | Implemented |
 
@@ -111,6 +127,17 @@ Run the self-contained synthetic regression fixtures (NumPy required; no externa
 ```sh
 python -m unittest discover -s tests -v
 ```
+
+### Multi-view Landmark Residual
+
+Use matched, explicitly registered reference/candidate image coordinates from at least two views. Supply identical semantic landmark IDs per view, image dimensions, an independent reference scale in pixels, and caller-defined normalized RMS/max thresholds. The scale should be measured from a known reference feature, never fitted to the candidate. See the [synthetic input](tests/landmark-residual-fixture.json) for the schema. No portraits, detector models or private data are bundled.
+
+```sh
+node tools/landmark-residual.mjs tests/landmark-residual-fixture.json
+node --test tests/*.test.mjs
+```
+
+The report includes per-landmark signed pixel differences, normalized Euclidean error, per-view RMS and maximum, and aggregate counts and error. Every view must pass both gates. Exit 0 means all configured gates passed, 1 means a threshold exceeded, and 2 means invalid input. This is an original offline metric, not camera registration, face recognition, identity scoring, 3D reconstruction or native export acceptance. The fixture's thresholds and coordinates are synthetic examples, not production standards. Match cameras, framing, pose, expressions and landmark definitions before comparing real renders; inspect the actual image and rig independently.
 
 <!-- BEGIN GENERATED UPSTREAM CONTRIBUTIONS -->
 ### Upstream catalog and contributions
@@ -139,7 +166,7 @@ The community extension recipe reference was accepted in [PR #203](https://githu
 | Preserve fitted scalp groom Alembic export parity | [#225](https://github.com/azakhary/humanoit/pull/225) | Open · [038a062](https://github.com/azakhary/humanoit/pull/225/commits/038a062b837d7215a291e697e13f25eb200ed839) | Fitted scalp groom Alembic parity; receiving Unreal importer not verified. |
 | Minimize photo metadata in Hair Studio cloud references | [#227](https://github.com/azakhary/humanoit/pull/227) | Open · [14ae6c9](https://github.com/azakhary/humanoit/pull/227/commits/14ae6c96c04b0e5b307f4d99b71a9f1b6f14192c) | Hair Studio explicit cloud metadata minimization; wizard storage and direct provider API outside scope. |
 
-Merged means accepted upstream, not proof of a distributed package, local deployment or runtime compatibility. The full 52-repository catalog verification date remains 2026-12-28. Tool maturity and licensing are independent of contribution status.
+Merged means accepted upstream, not proof of a distributed package, local deployment or runtime compatibility. The original catalog verification date remains 2026-12-28; later reviewed additions carry individual dated pins. Tool maturity and licensing are independent of contribution status.
 
 <!-- END GENERATED UPSTREAM CONTRIBUTIONS -->
 

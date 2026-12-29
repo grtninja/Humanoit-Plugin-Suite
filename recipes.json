@@ -163,10 +163,31 @@
       "role": "Game-compatible rigs and generated motion",
       "projects": [
         "Arminando/GameRig",
-        "nv-tlabs/kimodo"
+        "nv-tlabs/kimodo",
+        "Skbindas/kimodo-rs"
       ],
       "status": "reference",
       "notes": "Do not replace an existing production skeleton; verify Blender and motion-model licenses, retargeting and live deformation."
+    },
+    {
+      "id": "character-research",
+      "role": "Independent engine and character workflow research",
+      "projects": [
+        "MiniDraco/humanoit-gnm",
+        "yacaeh/game-human-characters",
+        "Burgstall-labs/ComfyUI-MeRiTA"
+      ],
+      "status": "research-only",
+      "notes": "Evaluate diagnostic ideas without replacing the existing character topology, skeleton, wardrobe or groom."
+    },
+    {
+      "id": "deployment-research",
+      "role": "Remote editor deployment and print workflow",
+      "projects": [
+        "sullyschoice/kasm-humanoit"
+      ],
+      "status": "reference",
+      "notes": "Deployment watch only; no installation or license grant."
     }
   ],
   "catalog": {
@@ -481,6 +502,56 @@
       "purpose": "Independent agent-assisted game and character authoring workflows.",
       "role": "Reference; not a dependency",
       "license": "GPL-3.0"
+    },
+    "MiniDraco/humanoit-gnm": {
+      "name": "Humanoit GNM experimental engine",
+      "purpose": "GNM body, identity and rig implementation; independent engine experiment.",
+      "role": "Reference only; CI failed at checked head; engine and export parity unverified",
+      "license": "MIT",
+      "review": {
+        "commit": "e621f01d2296ecd0ea199cdaf387ded1ba2e8e44",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "yacaeh/game-human-characters": {
+      "name": "Game Human Characters",
+      "purpose": "Agent workflow for NPC face recipes, multi-view fitting and groom diagnostics.",
+      "role": "Workflow reference; not an installed or hero-character pipeline",
+      "license": "MIT",
+      "review": {
+        "commit": "07da2a7a3e51363ef0b877644cfd61e46b5287ab",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "Burgstall-labs/ComfyUI-MeRiTA": {
+      "name": "ComfyUI MeRiTA",
+      "purpose": "Experimental sheet-to-character generation and motion-driven rigging.",
+      "role": "External research; static unrigged input only; model rights and VRAM separate",
+      "license": "AGPL-3.0",
+      "review": {
+        "commit": "e8ee98d9e7de230e966d42ba50244e18dddc598a",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "sullyschoice/kasm-humanoit": {
+      "name": "Kasm Humanoit",
+      "purpose": "Browser-hosted deployment and print workflow.",
+      "role": "Watch; image CI and synthetic print checks only; no detected license",
+      "license": "NOASSERTION",
+      "review": {
+        "commit": "d30d04715ebc6df9cbef55013a6095dcb0547bb3",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "Skbindas/kimodo-rs": {
+      "name": "Kimodo Rust",
+      "purpose": "Experimental motion parsing, kinematic demo and GLB bake.",
+      "role": "Hold; no LICENSE file, invalid hierarchy and no skin in tested auto-rig bake",
+      "license": "NOASSERTION",
+      "review": {
+        "commit": "a01ddd7757b002b70f76c390f1b1b8a26de53f9f",
+        "checkedOn": "2026-12-29"
+      }
     }
   },
   "catalogMeta": {

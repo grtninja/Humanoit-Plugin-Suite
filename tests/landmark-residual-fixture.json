@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "coordinateSpace": "registered-image-pixels",
+  "thresholds": {"rmsNormalized": 0.025, "maxNormalized": 0.04},
+  "views": [
+    {"id":"front", "width":512, "height":512, "referenceScalePx":100,
+     "reference":{"leftEye":[200,220],"rightEye":[300,220],"nose":[250,260],"chin":[250,340]},
+     "candidate":{"leftEye":[201,220],"rightEye":[300,221],"nose":[250,261],"chin":[252,340]}},
+    {"id":"oblique", "width":512, "height":512, "referenceScalePx":80,
+     "reference":{"nearEye":[200,220],"nose":[258,258],"chin":[235,338]},
+     "candidate":{"nearEye":[201,220],"nose":[258,259],"chin":[235,339]}}
+  ]
+}

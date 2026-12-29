@@ -8,7 +8,8 @@ const labels = {
   'garment-patterns':'Garment patterns','cloth':'Cloth & simulation','cloth-research':'Cloth research',
   'body':'Body & face','materials':'Materials & authoring','rig-motion':'Rig & motion',
   'editor-core':'Editor foundations','neural-render':'Rendering research','related-editors':'Related projects',
-  'blender-agent-tools':'Blender agent tools','rig-motion-research':'Rig & motion'
+  'blender-agent-tools':'Blender agent tools','rig-motion-research':'Rig & motion',
+  'character-research':'Character research','deployment-research':'Deployment & printing'
 };
 const clean = s => {
   if (typeof s !== 'string'||!s.trim()||/[\r\n]/.test(s)) throw new Error('Invalid catalog field');
@@ -20,13 +21,20 @@ for (const [id,entry] of Object.entries(manifest.catalog)) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(id)||catalog.has(key(id))) throw new Error('Duplicate/invalid project: '+id);
   catalog.set(key(id),{id,...entry});
 }
-const rows = [], used = new Set();
+const rows = [], used = new Set(), reviews = [];
 function row(id, category) {
   if (used.has(key(id))) return;
   const x=catalog.get(key(id)); if(!x) throw new Error('Missing catalog project: '+id);
   used.add(key(id));
   const license=x.license==='NOASSERTION'?'Verify upstream':clean(x.license);
-  rows.push('| '+clean(category)+' | ['+clean(x.name)+'](https://github.com/'+x.id+') | '+clean(x.purpose)+' | '+clean(x.role)+' | '+license+' |');
+  let evidence='';
+  if(x.review!==undefined){
+    if(!x.review||!/^[a-f0-9]{40}$/.test(x.review.commit)||!/^\d{4}-\d{2}-\d{2}$/.test(x.review.checkedOn))
+      throw new Error('Invalid source review: '+x.id);
+    reviews.push(x.review.checkedOn);
+    evidence=' ([reviewed '+x.review.checkedOn+' @ '+x.review.commit.slice(0,7)+'](https://github.com/'+x.id+'/tree/'+x.review.commit+'))';
+  }
+  rows.push('| '+clean(category)+' | ['+clean(x.name)+'](https://github.com/'+x.id+') | '+clean(x.purpose)+' | '+clean(x.role)+evidence+' | '+license+' |');
 }
 row(manifest.catalogMeta.suite,'Forgekeeper integration');
 row(manifest.host.repository.replace(/^https:\/\/github\.com\//,''),'Character editor');
@@ -37,8 +45,9 @@ for (const module of manifest.modules) {
 if (used.size!==catalog.size) throw new Error('Unmapped catalog entries: '+[...catalog.keys()].filter(x=>!used.has(x)).join(', '));
 if (!/^\d{4}-\d{2}-\d{2}$/.test(manifest.catalogMeta.verifiedPublicOn)) throw new Error('Invalid verification date');
 const begin='<!-- BEGIN GENERATED TOOL CATALOG -->',end='<!-- END GENERATED TOOL CATALOG -->';
+const coverage=reviews.length?'**'+rows.length+' public repositories:** '+(rows.length-reviews.length)+' checked on '+manifest.catalogMeta.verifiedPublicOn+'; '+reviews.length+' additional repositories reviewed at the pinned commits and dates linked below.':'**'+rows.length+' public repositories** checked on '+manifest.catalogMeta.verifiedPublicOn+'.';
 const block=[begin,'## Public ecosystem tooling catalog','',
-  '**'+rows.length+' public repositories** checked on '+manifest.catalogMeta.verifiedPublicOn+'. Each link goes to the project’s own repository. The table describes catalog roles, not claims that each tool is installed, compatible or integrated. License labels are repository metadata only; verify code, model, data, asset and distribution terms separately. “Verify upstream” is not an open-source license grant.','',
+  coverage+' Each link goes to the project’s own repository. The table describes catalog roles, not claims that each tool is installed, compatible or integrated. License labels are repository metadata only; verify code, model, data, asset and distribution terms separately. “Verify upstream” is not an open-source license grant.','',
   '| Category | Public project | What it does | Integration status / boundary | Repository license |',
   '|---|---|---|---|---|',...rows,'',end].join('\n');
 let readme=read('README.md');
@@ -81,7 +90,7 @@ const statusBlock=[statusBegin,'### Upstream catalog and contributions','',
   '**'+snapshot.checkedOn+' upstream snapshot:** ['+'main '+snapshot.main.slice(0,7)+']('+commitUrl(snapshot.main)+') and ['+'dev '+snapshot.dev.slice(0,7)+']('+commitUrl(snapshot.dev)+') declare source version **'+snapshot.version+'**. Matching GitHub version tag: '+(snapshot.releaseTagVerified?'verified':'not observed')+'; published release record: '+(snapshot.releaseRecordVerified?'verified':'not observed')+'. The original recipe compatibility baseline remains '+clean(manifest.host.baseline)+'; the source version observation is not a compatibility or installed-build claim.','',
   '**'+merged+' merged, '+open+' open** contributions at this snapshot. Merged rows were verified in both checked branches; open rows link to their exact PR heads.','',
   '| Contribution | Upstream PR | State / immutable commit | Scope / evidence |','|---|---|---|---|',...statusRows,'',
-  'Merged means accepted upstream, not proof of a distributed package, local deployment or runtime compatibility. The full '+rows.length+'-repository catalog verification date remains '+manifest.catalogMeta.verifiedPublicOn+'. Tool maturity and licensing are independent of contribution status.','',statusEnd].join('\n');
+  'Merged means accepted upstream, not proof of a distributed package, local deployment or runtime compatibility. The original catalog verification date remains '+manifest.catalogMeta.verifiedPublicOn+'; later reviewed additions carry individual dated pins. Tool maturity and licensing are independent of contribution status.','',statusEnd].join('\n');
 const sa=readme.indexOf(statusBegin),sb=readme.indexOf(statusEnd);
 if(sa<0||sb<sa||readme.indexOf(statusBegin,sa+1)>=0||readme.indexOf(statusEnd,sb+1)>=0)
   throw new Error('Invalid README upstream contribution markers');
