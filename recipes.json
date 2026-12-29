@@ -126,7 +126,7 @@
         "azakhary/humanoit"
       ],
       "status": "upstream-pr",
-      "notes": "PR 195; separate model license and pinned local weights."
+      "notes": "PR 195 remains open; synthetic comparison is independent of model weights. Applicable publisher permission and Companion packaging remain unestablished."
     },
     {
       "id": "related-editors",
@@ -165,7 +165,7 @@
     "grtninja/Humanoit-Plugin-Suite": {
       "name": "Humanoit Plugin Suite",
       "purpose": "Community integration recipes, inventory and validation; no second editor.",
-      "role": "Catalog published; native plugins pending",
+      "role": "Catalog documented upstream (PR #203); native plugins pending",
       "license": "MIT"
     },
     "azakhary/humanoit": {
