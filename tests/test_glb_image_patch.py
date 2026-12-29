@@ -23,7 +23,7 @@ def png(width=2, height=3, payload=b"pixel"):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(payload)) + chunk(b"IEND", b"")
 
 
-def make_glb(image_bytes=None, view_length=None, *, views=None, images=None, accessors=None, extensions=None, unknown=None, unicode_json=False):
+def make_glb(image_bytes=None, view_length=None, *, views=None, images=None, accessors=None, extensions=None, unknown=None, unicode_json=False, textures=None, materials=None):
     image_bytes = png() if image_bytes is None else image_bytes
     padded = image_bytes + bytes(max(0, (4 - len(image_bytes) % 4) % 4))
     binary = bytearray(padded)
@@ -34,6 +34,10 @@ def make_glb(image_bytes=None, view_length=None, *, views=None, images=None, acc
     if images is None:
         images = [{"name": "synthetic", "bufferView": 0, "mimeType": "image/png"}]
     doc = {"asset": {"version": "2.0"}, "buffers": [{"byteLength": len(binary)}], "bufferViews": views, "images": images, "accessors": accessors or []}
+    if textures is not None:
+        doc["textures"] = textures
+    if materials is not None:
+        doc["materials"] = materials
     if extensions is not None:
         doc["extensions"] = extensions
     if unicode_json:
@@ -119,6 +123,101 @@ class GlbImagePatchTests(unittest.TestCase):
         report = json.loads(result.stdout)
         self.assertFalse(report["images"][0]["patch_ready"])
         self.assertIn("other image", " ".join(report["images"][0]["reasons"]))
+
+    def test_resolves_single_core_and_extension_texture_binding(self):
+        self.source.write_bytes(make_glb(
+            textures=[{"extensions": {"EXT_texture_webp": {"source": 0}}}],
+            materials=[{"extensions": {"KHR_materials_clearcoat": {
+                "clearcoatTexture": {"index": 0}}}}]))
+        entry = json.loads(self.run_cli("inspect", self.source).stdout)["images"][0]
+        self.assertTrue(entry["patch_ready"])
+        self.assertFalse(entry["shared_image"])
+        self.assertEqual(entry["texture_references"], [
+            {"texture_index": 0, "path": "textures/0/extensions/EXT_texture_webp/source"}])
+        self.assertEqual(entry["material_references"], [
+            {"texture_index": 0, "path": "materials/0/extensions/KHR_materials_clearcoat/clearcoatTexture/index"}])
+
+    def test_refuses_shared_image_by_two_textures_and_reports_all_material_slots(self):
+        self.source.write_bytes(make_glb(
+            textures=[{"source": 0}, {"extensions": {"EXT_texture_webp": {"source": 0}}}],
+            materials=[{"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}}},
+                       {"normalTexture": {"index": 1}}]))
+        entry = json.loads(self.run_cli("inspect", self.source).stdout)["images"][0]
+        self.assertFalse(entry["patch_ready"])
+        self.assertTrue(entry["shared_image"])
+        self.assertEqual([x["texture_index"] for x in entry["texture_references"]], [0, 1])
+        self.assertEqual(len(entry["material_references"]), 2)
+        self.assert_not_ready("shared image")
+
+    def test_two_slots_on_one_texture_refuse_by_default_and_explicitly_acknowledge_all(self):
+        self.source.write_bytes(make_glb(textures=[{"source": 0}], materials=[
+            {"normalTexture": {"index": 0}, "emissiveTexture": {"index": 0}}]))
+        entry = json.loads(self.run_cli("inspect", self.source).stdout)["images"][0]
+        self.assertTrue(entry["shared_image"])
+        self.assertFalse(entry["patch_ready"])
+        before = self.source.read_bytes()
+        replacement = self.root / "replace.png"; replacement.write_bytes(png(payload=b"other"))
+        target = self.root / "patched.glb"
+        args = ("replace-image", self.source, "--index", 0, "--expected-old-sha256",
+                mod.sha256(png()), "--png", replacement, "--output", target)
+        refused = self.run_cli(*args)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("shared image", refused.stderr)
+        self.assertFalse(target.exists())
+        accepted = self.run_cli(*args, "--allow-shared-image")
+        self.assertEqual(accepted.returncode, 0, accepted.stderr)
+        receipt = json.loads(accepted.stdout)
+        self.assertTrue(receipt["shared_image"])
+        self.assertEqual(len(receipt["material_references"]), 2)
+        self.assertEqual(self.source.read_bytes(), before)
+
+    def test_reports_extension_direct_thumbnail_with_material_as_shared(self):
+        self.source.write_bytes(make_glb(textures=[{"source": 0}], materials=[
+            {"normalTexture": {"index": 0}}],
+            extensions={"VRMC_vrm": {"meta": {"thumbnailImage": 0}}}))
+        entry = json.loads(self.run_cli("inspect", self.source).stdout)["images"][0]
+        self.assertTrue(entry["shared_image"])
+        self.assertEqual(entry["direct_image_references"], ["extensions/VRMC_vrm/meta/thumbnailImage"])
+        self.assert_not_ready("shared image")
+
+    def test_same_texture_core_and_extension_source_count_as_one_consumer(self):
+        self.source.write_bytes(make_glb(
+            textures=[{"source": 0, "extensions": {"EXT_texture_webp": {"source": 0}}}],
+            materials=[{"normalTexture": {"index": 0}, "extras": {"customTexture": {"index": 0}}}]))
+        entry = json.loads(self.run_cli("inspect", self.source).stdout)["images"][0]
+        self.assertFalse(entry["shared_image"])
+        self.assertTrue(entry["patch_ready"])
+        self.assertEqual(len(entry["texture_references"]), 2)
+        self.assertEqual(len(entry["material_references"]), 1)
+
+    def test_legacy_vrm_material_and_thumbnail_share_image(self):
+        self.source.write_bytes(make_glb(textures=[{"source": 0}], extensions={
+            "VRM": {"materialProperties": [{"textureProperties": {"_MainTex": 0, "_Unused": -1}}],
+                    "meta": {"texture": 0}}}))
+        entry = json.loads(self.run_cli("inspect", self.source).stdout)["images"][0]
+        self.assertTrue(entry["shared_image"])
+        self.assertEqual(entry["material_references"], [{"texture_index": 0,
+            "path": "extensions/VRM/materialProperties/0/textureProperties/_MainTex"}])
+        self.assertEqual(entry["extension_texture_references"], [{"texture_index": 0,
+            "path": "extensions/VRM/meta/texture"}])
+
+    def test_image_based_light_direct_references_are_independent_consumers(self):
+        self.source.write_bytes(make_glb(extensions={"EXT_lights_image_based": {
+            "lights": [{"specularImages": [[0, 0]]}]}}))
+        entry = json.loads(self.run_cli("inspect", self.source).stdout)["images"][0]
+        self.assertTrue(entry["shared_image"])
+        self.assertEqual(entry["direct_image_references"], [
+            "extensions/EXT_lights_image_based/lights/0/specularImages/0/0",
+            "extensions/EXT_lights_image_based/lights/0/specularImages/0/1"])
+
+    def test_shared_opt_in_never_bypasses_buffer_view_alias(self):
+        self.source.write_bytes(make_glb(
+            textures=[{"source": 0}, {"source": 0}],
+            images=[{"bufferView": 0, "mimeType": "image/png"},
+                    {"bufferView": 0, "mimeType": "image/png"}]))
+        with mod.GlbFile.open(self.source) as glb:
+            with self.assertRaisesRegex(ValueError, "other image"):
+                mod.assert_patch_ready(glb, 0, allow_shared_image=True)
 
     def test_compare_reports_image_changes_by_index_counts_and_nonimage_digest_multiset(self):
         other = self.root / "other.glb"

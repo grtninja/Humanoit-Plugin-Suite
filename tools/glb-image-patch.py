@@ -269,7 +269,135 @@ def _extension_references(value, target, in_extension=False):
     return False
 
 
-def assert_patch_ready(glb, image_index):
+def _array(parent, key):
+    values = parent.get(key, [])
+    if not isinstance(values, list):
+        raise ValueError(f"{key} must be an array")
+    return values
+
+
+def _index_pointer(value, count, path):
+    index = _integer(value, path)
+    if index >= count:
+        raise ValueError(f"{path} index is out of range")
+    return index
+
+
+def _texture_slots(value, path):
+    # Core material textureInfo and extension textureInfo use an index
+    # inside a named *Texture field. Do not confuse extras or the texture
+    # transform's texCoord with an actual texture index.
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key == "extras":
+                continue
+            child_path = f"{path}/{key}"
+            if key.lower().endswith("texture") and isinstance(child, dict) and "index" in child:
+                yield child_path + "/index", child["index"]
+            yield from _texture_slots(child, child_path)
+    elif isinstance(value, list):
+        for i, child in enumerate(value):
+            yield from _texture_slots(child, f"{path}/{i}")
+
+
+def _extension_texture_sources(value, path):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key == "extras":
+                continue
+            child_path = f"{path}/{key}"
+            if key == "source":
+                yield child_path, child
+            else:
+                yield from _extension_texture_sources(child, child_path)
+
+
+def image_bindings(doc, image_index):
+    """Enumerate recognized image consumers, not arbitrary extension semantics."""
+    images = _array(doc, "images")
+    textures = _array(doc, "textures")
+    texture_refs = []
+    for i, texture in enumerate(textures):
+        if not isinstance(texture, dict):
+            raise ValueError(f"Texture {i} must be an object")
+        path = f"textures/{i}"
+        sources = []
+        if "source" in texture:
+            sources.append((path + "/source", texture["source"]))
+        sources.extend(_extension_texture_sources(texture.get("extensions", {}), path + "/extensions"))
+        for source_path, source in sources:
+            if _index_pointer(source, len(images), source_path) == image_index:
+                texture_refs.append({"texture_index": i, "path": source_path})
+    selected_textures = {ref["texture_index"] for ref in texture_refs}
+    material_refs = []
+    extension_refs = []
+
+    def collect_texture(path, value, refs, *, legacy=False):
+        if legacy and type(value) is int and value == -1:
+            return
+        texture_index = _index_pointer(value, len(textures), path)
+        if texture_index in selected_textures:
+            refs.append({"texture_index": texture_index, "path": path})
+
+    for i, material in enumerate(_array(doc, "materials")):
+        if not isinstance(material, dict):
+            raise ValueError(f"Material {i} must be an object")
+        for path, value in _texture_slots(material, f"materials/{i}"):
+            collect_texture(path, value, material_refs)
+
+    extensions = doc.get("extensions", {})
+    if not isinstance(extensions, dict):
+        raise ValueError("extensions must be an object")
+    vrm0 = extensions.get("VRM", {})
+    if isinstance(vrm0, dict):
+        for i, material in enumerate(_array(vrm0, "materialProperties")):
+            if not isinstance(material, dict):
+                raise ValueError("VRM materialProperties entry must be an object")
+            properties = material.get("textureProperties", {})
+            if not isinstance(properties, dict):
+                raise ValueError("VRM textureProperties must be an object")
+            for key, value in properties.items():
+                collect_texture(f"extensions/VRM/materialProperties/{i}/textureProperties/{key}",
+                                value, material_refs, legacy=True)
+        meta = vrm0.get("meta", {})
+        if isinstance(meta, dict) and "texture" in meta:
+            collect_texture("extensions/VRM/meta/texture", meta["texture"],
+                            extension_refs, legacy=True)
+
+    direct_refs = []
+
+    def collect_image(path, value):
+        if _index_pointer(value, len(images), path) == image_index:
+            direct_refs.append(path)
+
+    vrm1 = extensions.get("VRMC_vrm", {})
+    if isinstance(vrm1, dict):
+        meta = vrm1.get("meta", {})
+        if isinstance(meta, dict) and "thumbnailImage" in meta:
+            collect_image("extensions/VRMC_vrm/meta/thumbnailImage", meta["thumbnailImage"])
+    lights = extensions.get("EXT_lights_image_based", {})
+    if isinstance(lights, dict):
+        for i, light in enumerate(_array(lights, "lights")):
+            if not isinstance(light, dict):
+                raise ValueError("Image-based light must be an object")
+            for mip, faces in enumerate(_array(light, "specularImages")):
+                if not isinstance(faces, list):
+                    raise ValueError("Image-based light specularImages mip must be an array")
+                for face, index in enumerate(faces):
+                    collect_image(f"extensions/EXT_lights_image_based/lights/{i}/specularImages/{mip}/{face}", index)
+
+    # One texture and one material slot are a single use, not two.
+    # A texture with no slot is still an image reference, and a distinct
+    # direct consumer is independent of texture/material references.
+    consumers = material_refs + extension_refs
+    consumed_textures = {ref["texture_index"] for ref in consumers}
+    uses = len(consumers) + len(selected_textures - consumed_textures) + len(direct_refs)
+    return {"texture_references": texture_refs, "material_references": material_refs,
+            "extension_texture_references": extension_refs,
+            "direct_image_references": direct_refs, "shared_image": uses > 1}
+
+
+def assert_patch_ready(glb, image_index, *, allow_shared_image=False):
     images = glb.doc.get("images")
     if not isinstance(images, list) or type(image_index) is not int or not 0 <= image_index < len(images):
         raise ValueError("Image index is out of range")
@@ -326,8 +454,12 @@ def assert_patch_ready(glb, image_index):
                     raise ValueError(f"Target bufferView is referenced by accessor {accessor_index} sparse {part}")
     if _extension_references(glb.doc, view_index):
         raise ValueError("Target bufferView is referenced by an extension bufferView pointer")
+    bindings = image_bindings(glb.doc, image_index)
+    if bindings["shared_image"] and not allow_shared_image:
+        raise ValueError("Target is a shared image; inspect its references before explicitly acknowledging all uses with --allow-shared-image")
     return {"view_index": view_index, "offset": offset, "allocated_length": allocated,
-            "length": len(image_data), "width": width, "height": height, "data": image_data}
+            "length": len(image_data), "width": width, "height": height, "data": image_data,
+            **bindings}
 
 
 def image_report(glb):
@@ -343,6 +475,7 @@ def image_report(glb):
         except ValueError as exc:
             entry.update({"length": None, "sha256": None, "reasons": [str(exc)]})
         try:
+            entry.update(image_bindings(glb.doc, index))
             ready = assert_patch_ready(glb, index)
             entry.update({"patch_ready": True, "reasons": [], "width": ready["width"], "height": ready["height"]})
         except ValueError as exc:
@@ -504,7 +637,7 @@ def patch(args):
     created_identity = None
     try:
         with GlbFile.open(args.input) as source:
-            target = assert_patch_ready(source, args.index)
+            target = assert_patch_ready(source, args.index, allow_shared_image=args.allow_shared_image)
             expected = args.expected_old_sha256.lower()
             if len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
                 raise ValueError("Expected old SHA256 must be 64 hexadecimal characters")
@@ -585,7 +718,9 @@ def patch(args):
             print(json.dumps({"output": str(output), "image_index": args.index, "old_sha256": old_digest,
                               "new_sha256": sha256(new_data), "old_length": len(old_data),
                               "new_length": len(new_data), "glb_size_preserved": True,
-                              "verified_json_exception": "target bufferView byteLength only" if len(new_data) < len(old_data) else "none"}, indent=2))
+                              "verified_json_exception": "target bufferView byteLength only" if len(new_data) < len(old_data) else "none",
+                              **{key: target[key] for key in ("texture_references", "material_references",
+                                 "extension_texture_references", "direct_image_references", "shared_image")}}, indent=2))
             return 0
     except Exception:
         if created and output is not None and created_identity is not None:
@@ -613,6 +748,8 @@ def _parser():
     patch_cmd.add_argument("input", type=Path)
     patch_cmd.add_argument("--index", type=int, required=True)
     patch_cmd.add_argument("--expected-old-sha256", required=True)
+    patch_cmd.add_argument("--allow-shared-image", action="store_true",
+                           help="Explicitly acknowledge that all reported image consumers will change")
     source = patch_cmd.add_mutually_exclusive_group(required=True)
     source.add_argument("--png", type=Path, help="Replacement raw PNG file")
     source.add_argument("--source-glb", type=Path, help="Read replacement PNG from another GLB")
