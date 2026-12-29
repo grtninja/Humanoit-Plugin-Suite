@@ -23,7 +23,7 @@ def png(width=2, height=3, payload=b"pixel"):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(payload)) + chunk(b"IEND", b"")
 
 
-def make_glb(image_bytes=None, view_length=None, *, views=None, images=None, accessors=None, extensions=None, unknown=None):
+def make_glb(image_bytes=None, view_length=None, *, views=None, images=None, accessors=None, extensions=None, unknown=None, unicode_json=False):
     image_bytes = png() if image_bytes is None else image_bytes
     padded = image_bytes + bytes(max(0, (4 - len(image_bytes) % 4) % 4))
     binary = bytearray(padded)
@@ -36,7 +36,9 @@ def make_glb(image_bytes=None, view_length=None, *, views=None, images=None, acc
     doc = {"asset": {"version": "2.0"}, "buffers": [{"byteLength": len(binary)}], "bufferViews": views, "images": images, "accessors": accessors or []}
     if extensions is not None:
         doc["extensions"] = extensions
-    raw_json = json.dumps(doc, separators=(",", ":")).encode()
+    if unicode_json:
+        doc["asset"]["generator"] = "工具 é"
+    raw_json = json.dumps(doc, separators=(",", ":"), ensure_ascii=not unicode_json).encode()
     raw_json += b" " * ((-len(raw_json)) % 4)
     chunks = struct.pack("<I4s", len(raw_json), b"JSON") + raw_json
     chunks += struct.pack("<I4s", len(binary), b"BIN\0") + binary
@@ -174,6 +176,47 @@ class GlbImagePatchTests(unittest.TestCase):
             self.assertEqual(after[patched.bin_data_start:patched.bin_data_start + len(shorter)], shorter)
             self.assertEqual(after[patched.bin_data_start + len(shorter):patched.bin_data_start + len(longer)], bytes(len(longer) - len(shorter)))
             self.assertEqual(after[patched.bin_data_start + len(longer):], before[source_bin_start + len(longer):])
+
+    def test_embedded_png_allows_only_exact_zero_alignment_pad(self):
+        raw = next(png(payload=bytes(range(i))) for i in range(1, 50) if len(png(payload=bytes(range(i)))) % 4)
+        pad = bytes((-len(raw)) % 4)
+        aligned = raw + pad
+        with self.assertRaises(ValueError): mod.validate_png(aligned)
+        other = self.root / "donor.glb"
+        other.write_bytes(make_glb(image_bytes=aligned))
+        with mod.GlbFile.open(other) as donor:
+            self.assertEqual(mod.assert_patch_ready(donor, 0)["width"], 2)
+        for invalid in (raw + pad + b"\x00", raw + b"\x01" + pad[1:]):
+            other.write_bytes(make_glb(image_bytes=invalid))
+            with mod.GlbFile.open(other) as donor:
+                with self.assertRaises(ValueError): mod.assert_patch_ready(donor, 0)
+        other.write_bytes(make_glb(image_bytes=aligned))
+        original = png(payload=bytes(range(80)))
+        self.source.write_bytes(make_glb(image_bytes=original))
+        output = self.root / "embedded-padding.glb"
+        result = self.run_cli("replace-image", self.source, "--index", 0,
+                              "--expected-old-sha256", mod.sha256(original),
+                              "--source-glb", other, "--source-image-index", 0,
+                              "--output", output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with mod.GlbFile.open(output) as patched:
+            self.assertEqual(patched.image_bytes(0), aligned)
+
+    def test_shorter_patch_preserves_multibyte_utf8_before_byte_length(self):
+        longer = png(payload=bytes(range(60)))
+        shorter = png(payload=b"y")
+        self.source.write_bytes(make_glb(image_bytes=longer, unicode_json=True))
+        original = self.source.read_bytes()
+        repl = self.root / "unicode.png"; repl.write_bytes(shorter)
+        output = self.root / "unicode.glb"
+        result = self.run_cli("replace-image", self.source, "--index", 0,
+                              "--expected-old-sha256", mod.sha256(longer),
+                              "--png", repl, "--output", output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with mod.GlbFile.open(output) as patched:
+            self.assertEqual(patched.doc["asset"]["generator"], "工具 é")
+            self.assertEqual(patched.image_bytes(0), shorter)
+        self.assertEqual(self.source.read_bytes(), original)
 
     def test_patch_rejects_oversize_and_old_digest_mismatch_without_output(self):
         repl = self.root / "large.png"; repl.write_bytes(png(payload=bytes(range(256))))

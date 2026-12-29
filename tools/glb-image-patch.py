@@ -170,7 +170,7 @@ def _integer(value, label):
     return value
 
 
-def validate_png(data):
+def validate_png(data, *, embedded_alignment_padding=False):
     if len(data) < 8 or data[:8] != _PNG_SIGNATURE:
         raise ValueError("PNG signature is invalid")
     pos = 8
@@ -209,7 +209,14 @@ def validate_png(data):
                 raise ValueError("PNG IEND is malformed or duplicated")
             saw_iend = True
             if end != len(data):
-                raise ValueError("PNG has bytes after IEND")
+                # Some GLB exporters include the zero padding needed to
+                # align the image bufferView to four bytes. This is not
+                # accepted in a raw PNG or as arbitrary trailing data.
+                pad = len(data) - end
+                if not (embedded_alignment_padding and pad == (-end) % 4
+                        and 0 < pad <= 3 and not any(data[end:])):
+                    raise ValueError("PNG has bytes after IEND")
+                end = len(data)
         elif saw_iend:
             raise ValueError("PNG contains a chunk after IEND")
         pos = end
@@ -284,7 +291,7 @@ def assert_patch_ready(glb, image_index):
     if buffer_index != 0:
         raise ValueError("Target image bufferView must use embedded buffer 0")
     image_data = glb.image_bytes(image_index)
-    width, height = validate_png(image_data)
+    width, height = validate_png(image_data, embedded_alignment_padding=True)
     for other_index, (other_buffer, other_offset, other_length) in enumerate(views):
         if other_index == view_index or other_buffer != buffer_index:
             continue
@@ -494,6 +501,7 @@ def _ensure_distinct_new_output(source, output):
 def patch(args):
     output = None
     created = False
+    created_identity = None
     try:
         with GlbFile.open(args.input) as source:
             target = assert_patch_ready(source, args.index)
@@ -505,19 +513,24 @@ def patch(args):
             if old_digest != expected:
                 raise ValueError("Expected old image SHA256 does not match target image")
             new_data = _read_replacement(args, target["allocated_length"])
-            new_width, new_height = validate_png(new_data)
+            new_width, new_height = validate_png(new_data, embedded_alignment_padding=bool(args.source_glb))
             if (new_width, new_height) != (target["width"], target["height"]):
                 raise ValueError("Replacement PNG dimensions must match target image")
             if len(new_data) > target["allocated_length"]:
                 raise ValueError("Replacement PNG is larger than the target bufferView allocation")
             output = _ensure_distinct_new_output(source.path, args.output)
             view_span = _parse_byte_length_span(source.json_text, target["view_index"])
-            view_array = source.doc["bufferViews"][target["view_index"]]
-            json_start, json_end = source.chunks[0].data_start, source.chunks[0].end
-            absolute_span = (json_start + view_span[0], json_start + view_span[1])
+            json_start = source.chunks[0].data_start
+            # JSONDecoder offsets are Unicode code points, not UTF-8 bytes.
+            # Convert to byte offsets so names with non-ASCII characters
+            # before the token cannot shift the write into another field.
+            absolute_span = tuple(json_start + len(source.json_text[:index].encode("utf-8"))
+                                  for index in view_span)
             original = source._mapped
             with output.open("xb") as dst:
                 created = True
+                st = os.fstat(dst.fileno())
+                created_identity = (st.st_dev, st.st_ino)
                 pos = 0
                 while pos < source.file_size:
                     end = min(source.file_size, pos + _COPY_BLOCK)
@@ -535,7 +548,12 @@ def patch(args):
                 dst.seek(data_start)
                 dst.write(new_data)
                 if len(new_data) < len(old_data):
-                    dst.write(bytes(len(old_data) - len(new_data)))
+                    remaining = len(old_data) - len(new_data)
+                    zeros = bytes(min(_COPY_BLOCK, remaining))
+                    while remaining:
+                        count = min(len(zeros), remaining)
+                        dst.write(zeros[:count])
+                        remaining -= count
                 dst.flush()
                 os.fsync(dst.fileno())
             with GlbFile.open(output) as verified:
@@ -550,12 +568,18 @@ def patch(args):
                     allowed.append(absolute_span)
                 allowed.sort()
                 cursor = 0
-                for start, end in allowed:
-                    if bytes(original[cursor:start]) != verified.bytes_at(cursor, start - cursor):
-                        raise ValueError("Post-write bytes changed outside the allowed modified ranges")
+                for start, end in allowed + [(source.file_size, source.file_size)]:
+                    # Compare in bounded blocks rather than copying hundreds
+                    # of MiB into memory to verify a single edited texture.
+                    for pos in range(cursor, start, _COPY_BLOCK):
+                        count = min(_COPY_BLOCK, start - pos)
+                        if original[pos:pos + count] != verified.bytes_at(pos, count):
+                            raise ValueError("Post-write bytes changed outside the allowed modified ranges")
                     cursor = end
-                if bytes(original[cursor:source.file_size]) != verified.bytes_at(cursor, source.file_size - cursor):
-                    raise ValueError("Post-write bytes changed outside the allowed modified ranges")
+                for pos in range(data_start + len(new_data), data_start + len(old_data), _COPY_BLOCK):
+                    count = min(_COPY_BLOCK, data_start + len(old_data) - pos)
+                    if any(verified.bytes_at(pos, count)):
+                        raise ValueError("Post-write retired image allocation is not zero-filled")
                 if len(new_data) == len(old_data) and verified.json_bytes != source.json_bytes:
                     raise ValueError("Same-size replacement changed JSON bytes")
             print(json.dumps({"output": str(output), "image_index": args.index, "old_sha256": old_digest,
@@ -564,9 +588,13 @@ def patch(args):
                               "verified_json_exception": "target bufferView byteLength only" if len(new_data) < len(old_data) else "none"}, indent=2))
             return 0
     except Exception:
-        if created and output is not None:
+        if created and output is not None and created_identity is not None:
             try:
-                output.unlink()
+                st = output.lstat()
+                # Do not remove a different file or a symlink placed at the
+                # output path after exclusive creation.
+                if not output.is_symlink() and (st.st_dev, st.st_ino) == created_identity:
+                    output.unlink()
             except OSError:
                 pass
         raise

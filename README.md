@@ -99,6 +99,7 @@ These are original utility surfaces in this repository, separate from the upstre
 
 | Tool | Role | Run | Status |
 |---|---|---|---|
+| [GLB Embedded PNG Patch](tools/glb-image-patch.py) | Read-only image inspection/comparison and guarded local replacement within existing GLB allocation | `python tools/glb-image-patch.py --help` | Implemented; synthetic replacement and read-only asset comparison |
 | [GLB Layer Audit](tools/glb-layer-audit.py) | Read-only triangle crossing audit for two authored GLB material surfaces, in mesh-local or node-aware scene space | `python tools/glb-layer-audit.py --help` | Implemented; local geometry verification |
 | [Multi-view Landmark Residual](tools/landmark-residual.mjs) | Read-only registered 2D landmark error reporting, per-view RMS/max gates and signed offsets | `node tools/landmark-residual.mjs tests/landmark-residual-fixture.json` | Implemented; synthetic validation only |
 | [Recipe Planner](tools/plan.mjs) | Validate and enumerate the modular integration contract without installing dependencies | `node tools/plan.mjs` | Implemented |
@@ -115,7 +116,7 @@ python tools/glb-image-patch.py replace-image model.glb --index 0 \
   --expected-old-sha256 OLD_IMAGE_SHA256 --png replacement.png --output model-patched.glb
 ```
 
-For a PNG already embedded in another GLB, use `--source-glb donor.glb --source-image-index 2` instead of `--png`. Replacement requires an exact expected old-image digest, valid PNG structure and CRCs, matching dimensions, and a replacement no larger than the existing allocation. The output must be a new path. JSON and BIN chunk positions and GLB size stay fixed; a shorter image updates only its bufferView `byteLength` and zeroes the retired allocation tail. Shared, overlapping or accessor/extension-referenced views are refused. Unknown chunks and JSON extensions are preserved. This is a byte-level image utility, not a geometry, rig, animation or runtime validator.
+For a PNG already embedded in another GLB, use `--source-glb donor.glb --source-image-index 2` instead of `--png`. Replacement requires an exact expected old-image digest, valid PNG structure and CRCs, matching dimensions, and a replacement no larger than the existing allocation. An embedded PNG may include only the exact zero-byte alignment padding (up to three bytes) needed to reach a four-byte boundary; standalone PNGs remain strict. The image digest covers the full declared bufferView, including any retained padding. This is not a complete pixel-decoding or Khronos conformance check. The output must be a new path. JSON and BIN chunk positions and GLB size stay fixed; a shorter image updates only its bufferView `byteLength` and zeroes the retired allocation tail. Shared, overlapping or accessor/extension-referenced views are refused. Unknown chunks and JSON extensions are preserved. This is a byte-level image utility, not a geometry, rig, animation or runtime validator.
 
 ### GLB Layer Audit
 
