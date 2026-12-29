@@ -2,7 +2,15 @@
   "schemaVersion": 1,
   "host": {
     "repository": "https://github.com/azakhary/humanoit",
-    "baseline": "1.4.0"
+    "baseline": "1.4.0",
+    "sourceSnapshot": {
+      "checkedOn": "2026-12-29",
+      "version": "1.5.0",
+      "main": "c4ebe8837b0713fc2cd6ee58fae908f007265278",
+      "dev": "c4ebe8837b0713fc2cd6ee58fae908f007265278",
+      "releaseTagVerified": false,
+      "releaseRecordVerified": false
+    }
   },
   "modules": [
     {
@@ -121,12 +129,12 @@
     },
     {
       "id": "neural-render",
-      "role": "Optional comparison viewport and WebGPU neural rendering",
+      "role": "Opt-in synthetic viewport comparison; independent renderer research",
       "projects": [
         "azakhary/humanoit"
       ],
       "status": "upstream-pr",
-      "notes": "PR 195 remains open; synthetic comparison is independent of model weights. Applicable publisher permission and Companion packaging remain unestablished."
+      "notes": "PR #195 remains open and its current diff is synthetic-only. The model reader, vendor runtime and loading path were removed from the proposed upstream change. Model use is separate and publisher permission and Companion packaging remain unestablished."
     },
     {
       "id": "related-editors",
@@ -165,7 +173,7 @@
     "grtninja/Humanoit-Plugin-Suite": {
       "name": "Humanoit Plugin Suite",
       "purpose": "Community integration recipes, inventory and validation; no second editor.",
-      "role": "Catalog documented upstream (PR #203); native plugins pending",
+      "role": "Catalog reference merged upstream (PR #203); native plugins pending",
       "license": "MIT"
     },
     "azakhary/humanoit": {
@@ -478,5 +486,114 @@
   "catalogMeta": {
     "verifiedPublicOn": "2026-12-28",
     "suite": "grtninja/Humanoit-Plugin-Suite"
-  }
+  },
+  "upstreamContributions": [
+    {
+      "number": 195,
+      "title": "Add opt-in synthetic viewport comparison and lifecycle checks",
+      "state": "open",
+      "commit": "b291f57a2677d5457a6fc33eed97541b348a559c",
+      "note": "Synthetic-only deterministic viewport comparison; no model reader, vendor runtime or loading route."
+    },
+    {
+      "number": 199,
+      "title": "Preserve imported garment textures up to 4K",
+      "state": "open",
+      "commit": "bc071665e9f43229d2f08e13a5eb41660c50f1a1",
+      "note": "4K map fidelity, pixel-only metadata handling and total decoded texture budget; maintainer reported 44 focused tests on the 1.5.0 tree with local character packages installed; broader clothing suite not rerun.",
+      "reviewComment": 8189912129
+    },
+    {
+      "number": 200,
+      "title": "Preserve depth for opaque garment cutouts",
+      "state": "merged",
+      "commit": "0542d0ea63474457881508e02052fca707b237d9",
+      "note": "Opaque garment depth and cutout coverage."
+    },
+    {
+      "number": 201,
+      "title": "Restore the workspace belonging to each editor tab",
+      "state": "merged",
+      "commit": "8d02571a5ff92b5e138495585e49c43026e0047c",
+      "note": "Per-tab workspace identity."
+    },
+    {
+      "number": 202,
+      "title": "Keep one active native folder picker per editor context",
+      "state": "merged",
+      "commit": "aa6558cbf17915c1c55fb71573314e0fd5c4d5a8",
+      "note": "Native folder-picker ownership."
+    },
+    {
+      "number": 203,
+      "title": "Document community Humanoit extension recipes",
+      "state": "merged",
+      "commit": "fab8f7542dc567d73100a110dbc273713ee184bd",
+      "note": "Independent community catalog documentation only; not a native plugin loader."
+    },
+    {
+      "number": 204,
+      "title": "Keep strand shadows when clothing adds a jewelry mask",
+      "state": "merged",
+      "commit": "e19bfef7bdfdd4fdcf5b7374bf6eddbea12f73a7",
+      "note": "Strand shadows with clothed skin and makeup."
+    },
+    {
+      "number": 205,
+      "title": "Add local two-point piercing fit and jewelry clearance checks",
+      "state": "merged",
+      "commit": "23e0eec0c039604e78a6aab9fe24ea3725db7ee1",
+      "note": "Local two-point jewelry piercing fit."
+    },
+    {
+      "number": 206,
+      "title": "Add regional fit recipes to public build validation",
+      "state": "merged",
+      "commit": "113c41d567c603d2d7699b1ba068c011ddf38929",
+      "note": "Regional fit recipes and public CI coverage."
+    },
+    {
+      "number": 212,
+      "title": "Preserve collar alpha coverage during mip filtering",
+      "state": "merged",
+      "commit": "87f7e9ddb824d185d4e0f401857536dd79988109",
+      "note": "Masked collar pigment across mip filtering."
+    },
+    {
+      "number": 213,
+      "title": "Preserve layered depth precision in distant perspective views",
+      "state": "merged",
+      "commit": "a4b80c74e5023cc324a4b94186b3ced8ff6533e2",
+      "note": "Layered depth precision at distance."
+    },
+    {
+      "number": 214,
+      "title": "Register raised fingernail plates to actual nail-bed contours",
+      "state": "merged",
+      "commit": "b1a6deb1a5431eb3060644afab9a97ac8977c24b",
+      "note": "Raised fingernail plate alignment."
+    },
+    {
+      "number": 221,
+      "title": "Preserve source shape for opt-in rigid project props and footwear",
+      "state": "open",
+      "commit": "4b38ae436137e1aa1a109860804c7906969a6cb7",
+      "note": "Opt-in source shape for project props and footwear.",
+      "relatedIssue": 180
+    },
+    {
+      "number": 225,
+      "title": "Preserve fitted scalp groom Alembic export parity",
+      "state": "open",
+      "commit": "038a062b837d7215a291e697e13f25eb200ed839",
+      "note": "Fitted scalp groom Alembic parity; receiving Unreal importer not verified."
+    },
+    {
+      "number": 227,
+      "title": "Minimize photo metadata in Hair Studio cloud references",
+      "state": "open",
+      "commit": "14ae6c96c04b0e5b307f4d99b71a9f1b6f14192c",
+      "note": "Hair Studio explicit cloud metadata minimization; wizard storage and direct provider API outside scope."
+    }
+  ]
 }

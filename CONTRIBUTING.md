@@ -12,9 +12,14 @@ This is the Forgekeeper Studios community catalog and local utility collection f
 node tools/render-catalog.mjs
 node tools/render-catalog.mjs --check
 node tools/plan.mjs
+node --test tests/catalog-render.test.mjs
 ```
 
 4. Submit a focused pull request describing the source, compatibility evidence, and whether the change is documentation, a candidate adapter or verified integration. Do not describe source-only checks as live application acceptance.
+
+## Refresh upstream contribution provenance
+
+Keep the repository-wide catalog verification date separate from the host source snapshot. Before changing the latter, verify both current upstream branch heads, the declared source version, and matching GitHub tag/release records. Record each contribution's actual state and immutable merge commit (merged) or PR head (open) in the manifest; confirm claimed merges in both checked branches. Link independent test reports without presenting them as your own tests or a blanket compatibility claim. Regenerate and check the README with the commands above.
 
 ## Add a utility
 

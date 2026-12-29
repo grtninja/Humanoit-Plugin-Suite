@@ -11,8 +11,8 @@ const labels = {
   'blender-agent-tools':'Blender agent tools','rig-motion-research':'Rig & motion'
 };
 const clean = s => {
-  if (typeof s !== 'string'||!s.trim()||/[\r\n|]/.test(s)) throw new Error('Invalid catalog field');
-  return s.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if (typeof s !== 'string'||!s.trim()||/[\r\n]/.test(s)) throw new Error('Invalid catalog field');
+  return s.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\|/g,'&#124;');
 };
 const key = id=>id.toLowerCase();
 const catalog = new Map();
@@ -50,10 +50,46 @@ if(readme.includes(begin)||readme.includes(end)){
   if(!readme.includes('## Recipe contract'))throw new Error('README section missing');
   readme=readme.replace('## Recipe contract',block+'\n\n## Recipe contract');
 }
+const snapshot=manifest.host.sourceSnapshot,contributions=manifest.upstreamContributions;
+const hash=sha=>typeof sha==='string'&&/^[a-f0-9]{40}$/.test(sha);
+if(!snapshot||!/^\d{4}-\d{2}-\d{2}$/.test(snapshot.checkedOn)||!/^\d+\.\d+\.\d+$/.test(snapshot.version)||
+   !hash(snapshot.main)||!hash(snapshot.dev)||typeof snapshot.releaseTagVerified!=='boolean'||
+   typeof snapshot.releaseRecordVerified!=='boolean'||!Array.isArray(contributions)||!contributions.length)
+  throw new Error('Invalid upstream contribution snapshot');
+const host=manifest.host.repository,prUrl=n=>host+'/pull/'+n,commitUrl=sha=>host+'/commit/'+sha;
+let number=0,merged=0,open=0;
+const statusRows=contributions.map(item=>{
+  if(!Number.isSafeInteger(item.number)||item.number<=number||!['open','merged'].includes(item.state)||!hash(item.commit))
+    throw new Error('Invalid or unsorted upstream contribution: '+item.number);
+  number=item.number;
+  if(item.reviewComment!==undefined&&(!Number.isSafeInteger(item.reviewComment)||item.reviewComment<=0))
+    throw new Error('Invalid upstream review comment: '+number);
+  if(item.relatedIssue!==undefined&&(!Number.isSafeInteger(item.relatedIssue)||item.relatedIssue<=0))
+    throw new Error('Invalid related upstream issue: '+number);
+  if(item.state==='merged')merged++;else open++;
+  const evidence=item.state==='merged'?commitUrl(item.commit):prUrl(number)+'/commits/'+item.commit;
+  const issue=item.relatedIssue?' ([issue #'+item.relatedIssue+']('+host+'/issues/'+item.relatedIssue+'))':'';
+  const review=item.reviewComment?' ([upstream review]('+prUrl(number)+'#issuecomment-'+item.reviewComment+'))':'';
+  return '| '+clean(item.title)+' | [#'+number+']('+prUrl(number)+') | '+(item.state==='merged'?'Merged':'Open')+
+    ' · ['+item.commit.slice(0,7)+']('+evidence+') | '+clean(item.note)+issue+review+' |';
+});
+const catalogPR=contributions.find(item=>item.number===203&&item.state==='merged');
+if(!catalogPR)throw new Error('Missing merged catalog provenance');
+const statusBegin='<!-- BEGIN GENERATED UPSTREAM CONTRIBUTIONS -->',statusEnd='<!-- END GENERATED UPSTREAM CONTRIBUTIONS -->';
+const statusBlock=[statusBegin,'### Upstream catalog and contributions','',
+  'The community extension recipe reference was accepted in [PR #203]('+prUrl(203)+'). Read the [upstream Companion documentation at the checked main commit]('+host+'/blob/'+snapshot.main+'/docs/companion.md#community-extension-recipes) and its [immutable merge commit]('+commitUrl(catalogPR.commit)+'). This is acknowledgment of the independent catalog, not certification of every listed tool as an installed plugin.','',
+  '**'+snapshot.checkedOn+' upstream snapshot:** ['+'main '+snapshot.main.slice(0,7)+']('+commitUrl(snapshot.main)+') and ['+'dev '+snapshot.dev.slice(0,7)+']('+commitUrl(snapshot.dev)+') declare source version **'+snapshot.version+'**. Matching GitHub version tag: '+(snapshot.releaseTagVerified?'verified':'not observed')+'; published release record: '+(snapshot.releaseRecordVerified?'verified':'not observed')+'. The original recipe compatibility baseline remains '+clean(manifest.host.baseline)+'; the source version observation is not a compatibility or installed-build claim.','',
+  '**'+merged+' merged, '+open+' open** contributions at this snapshot. Merged rows were verified in both checked branches; open rows link to their exact PR heads.','',
+  '| Contribution | Upstream PR | State / immutable commit | Scope / evidence |','|---|---|---|---|',...statusRows,'',
+  'Merged means accepted upstream, not proof of a distributed package, local deployment or runtime compatibility. The full '+rows.length+'-repository catalog verification date remains '+manifest.catalogMeta.verifiedPublicOn+'. Tool maturity and licensing are independent of contribution status.','',statusEnd].join('\n');
+const sa=readme.indexOf(statusBegin),sb=readme.indexOf(statusEnd);
+if(sa<0||sb<sa||readme.indexOf(statusBegin,sa+1)>=0||readme.indexOf(statusEnd,sb+1)>=0)
+  throw new Error('Invalid README upstream contribution markers');
+readme=readme.slice(0,sa)+statusBlock+readme.slice(sb+statusEnd.length);
 if(process.argv.includes('--check')){
   if(readme!==read('README.md'))throw new Error('README catalog out of sync; run node tools/render-catalog.mjs');
-  console.log('Verified '+rows.length+' public README rows, exact manifest coverage, and no duplicate projects.');
+  console.log('Verified '+rows.length+' public README rows, exact manifest coverage, no duplicate projects, and '+contributions.length+' upstream contribution records.');
 }else{
   writeFileSync(new URL('README.md',root),readme);
-  console.log('Updated '+rows.length+' public README table rows.');
+  console.log('Updated '+rows.length+' public README table rows and '+contributions.length+' upstream contribution records.');
 }

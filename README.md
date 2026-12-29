@@ -2,7 +2,7 @@
 
 A community-maintained Forgekeeper Studios toolkit and public ecosystem map for Humanoit, Blender, AI-assisted 3D character creation, game-ready rigging, animation, cloth simulation, strand hair, VRM/GLB asset validation, Unreal Engine interoperability, and Model Context Protocol (MCP). Humanoit remains the host; plugins and external adapters extend its workflow without duplicating character assets or creating a second editor.
 
-The table is generated from the versioned recipe manifest; use `node tools/render-catalog.mjs --check` to verify coverage and `node tools/render-catalog.mjs` to refresh the visible README after adding a reviewed source.
+The tooling catalog and upstream contribution table are generated from the versioned recipe manifest; use `node tools/render-catalog.mjs --check` to verify coverage and `node tools/render-catalog.mjs` to refresh the visible README after adding a reviewed source.
 
 <!-- BEGIN GENERATED TOOL CATALOG -->
 ## Public ecosystem tooling catalog
@@ -11,7 +11,7 @@ The table is generated from the versioned recipe manifest; use `node tools/rende
 
 | Category | Public project | What it does | Integration status / boundary | Repository license |
 |---|---|---|---|---|
-| Forgekeeper integration | [Humanoit Plugin Suite](https://github.com/grtninja/Humanoit-Plugin-Suite) | Community integration recipes, inventory and validation; no second editor. | Catalog documented upstream (PR #203); native plugins pending | MIT |
+| Forgekeeper integration | [Humanoit Plugin Suite](https://github.com/grtninja/Humanoit-Plugin-Suite) | Community integration recipes, inventory and validation; no second editor. | Catalog reference merged upstream (PR #203); native plugins pending | MIT |
 | Character editor | [Humanoit](https://github.com/azakhary/humanoit) | Host 3D character editor: anatomy, hair, materials, clothing and animation. | Host; existing | MIT |
 | Asset QA & exchange | [glTF Transform](https://github.com/donmccurdy/glTF-Transform) | Read, modify and optimize glTF/GLB assets. | Adapter candidate | MIT |
 | Asset QA & exchange | [glTF Validator](https://github.com/KhronosGroup/glTF-Validator) | Validate glTF/GLB format conformance. | Adapter candidate | Apache-2.0 |
@@ -112,28 +112,36 @@ Run the self-contained synthetic regression fixtures (NumPy required; no externa
 python -m unittest discover -s tests -v
 ```
 
+<!-- BEGIN GENERATED UPSTREAM CONTRIBUTIONS -->
 ### Upstream catalog and contributions
 
-On 2026-12-29, Humanoit accepted the community extension recipe reference in [PR #203](https://github.com/azakhary/humanoit/pull/203). Read the [upstream Companion documentation](https://github.com/azakhary/humanoit/blob/dev/docs/companion.md) or its [immutable merge commit](https://github.com/azakhary/humanoit/commit/fab8f7542dc567d73100a110dbc273713ee184bd). This is upstream acknowledgment of the community catalog, not certification of every listed tool as an installed plugin.
+The community extension recipe reference was accepted in [PR #203](https://github.com/azakhary/humanoit/pull/203). Read the [upstream Companion documentation at the checked main commit](https://github.com/azakhary/humanoit/blob/c4ebe8837b0713fc2cd6ee58fae908f007265278/docs/companion.md#community-extension-recipes) and its [immutable merge commit](https://github.com/azakhary/humanoit/commit/fab8f7542dc567d73100a110dbc273713ee184bd). This is acknowledgment of the independent catalog, not certification of every listed tool as an installed plugin.
 
-| Contribution | Upstream PR | State on 2026-12-29 |
-|---|---|---|
-| Optional local neural viewport comparison | [#195](https://github.com/azakhary/humanoit/pull/195) | Open; synthetic comparison and model use are distinct |
-| Preserve imported 4K garment textures | [#199](https://github.com/azakhary/humanoit/pull/199) | Open; privacy and decoded-memory follow-up |
-| Preserve opaque garment cutout depth | [#200](https://github.com/azakhary/humanoit/pull/200) | Merged into dev |
-| Restore per-tab workspace identity | [#201](https://github.com/azakhary/humanoit/pull/201) | Merged into dev |
-| Avoid duplicate folder-picker requests | [#202](https://github.com/azakhary/humanoit/pull/202) | Merged into dev |
-| Document community extension recipes | [#203](https://github.com/azakhary/humanoit/pull/203) | Merged into dev |
-| Preserve strand shadows with accessory masks | [#204](https://github.com/azakhary/humanoit/pull/204) | Merged into dev |
-| Two-point piercing fit and jewelry clearance | [#205](https://github.com/azakhary/humanoit/pull/205) | Merged into dev |
-| Regional fit recipes and build validation | [#206](https://github.com/azakhary/humanoit/pull/206) | Merged into dev |
-| Collar alpha coverage during mip filtering | [#212](https://github.com/azakhary/humanoit/pull/212) | Merged into dev |
-| Layered depth in distant perspective views | [#213](https://github.com/azakhary/humanoit/pull/213) | Merged into dev |
-| Fingernail plate registration to nail beds | [#214](https://github.com/azakhary/humanoit/pull/214) | Merged into dev |
-| Opt-in rigid source proportions for props and footwear | [#221](https://github.com/azakhary/humanoit/pull/221) | Open; responds to [#180](https://github.com/azakhary/humanoit/issues/180) |
-| Fitted scalp groom Alembic export parity | [#225](https://github.com/azakhary/humanoit/pull/225) | Open; focused synthetic export regression |
+**2026-12-29 upstream snapshot:** [main c4ebe88](https://github.com/azakhary/humanoit/commit/c4ebe8837b0713fc2cd6ee58fae908f007265278) and [dev c4ebe88](https://github.com/azakhary/humanoit/commit/c4ebe8837b0713fc2cd6ee58fae908f007265278) declare source version **1.5.0**. Matching GitHub version tag: not observed; published release record: not observed. The original recipe compatibility baseline remains 1.4.0; the source version observation is not a compatibility or installed-build claim.
 
-Merged into dev means accepted into the upstream development branch; it does not establish release availability, live deployment, or runtime compatibility. The catalog's last full 52-repository verification remains December 28. We keep individual tool maturity and licensing boundaries separate from upstream contribution status.
+**10 merged, 5 open** contributions at this snapshot. Merged rows were verified in both checked branches; open rows link to their exact PR heads.
+
+| Contribution | Upstream PR | State / immutable commit | Scope / evidence |
+|---|---|---|---|
+| Add opt-in synthetic viewport comparison and lifecycle checks | [#195](https://github.com/azakhary/humanoit/pull/195) | Open · [b291f57](https://github.com/azakhary/humanoit/pull/195/commits/b291f57a2677d5457a6fc33eed97541b348a559c) | Synthetic-only deterministic viewport comparison; no model reader, vendor runtime or loading route. |
+| Preserve imported garment textures up to 4K | [#199](https://github.com/azakhary/humanoit/pull/199) | Open · [bc07166](https://github.com/azakhary/humanoit/pull/199/commits/bc071665e9f43229d2f08e13a5eb41660c50f1a1) | 4K map fidelity, pixel-only metadata handling and total decoded texture budget; maintainer reported 44 focused tests on the 1.5.0 tree with local character packages installed; broader clothing suite not rerun. ([upstream review](https://github.com/azakhary/humanoit/pull/199#issuecomment-8189912129)) |
+| Preserve depth for opaque garment cutouts | [#200](https://github.com/azakhary/humanoit/pull/200) | Merged · [0542d0e](https://github.com/azakhary/humanoit/commit/0542d0ea63474457881508e02052fca707b237d9) | Opaque garment depth and cutout coverage. |
+| Restore the workspace belonging to each editor tab | [#201](https://github.com/azakhary/humanoit/pull/201) | Merged · [8d02571](https://github.com/azakhary/humanoit/commit/8d02571a5ff92b5e138495585e49c43026e0047c) | Per-tab workspace identity. |
+| Keep one active native folder picker per editor context | [#202](https://github.com/azakhary/humanoit/pull/202) | Merged · [aa6558c](https://github.com/azakhary/humanoit/commit/aa6558cbf17915c1c55fb71573314e0fd5c4d5a8) | Native folder-picker ownership. |
+| Document community Humanoit extension recipes | [#203](https://github.com/azakhary/humanoit/pull/203) | Merged · [fab8f75](https://github.com/azakhary/humanoit/commit/fab8f7542dc567d73100a110dbc273713ee184bd) | Independent community catalog documentation only; not a native plugin loader. |
+| Keep strand shadows when clothing adds a jewelry mask | [#204](https://github.com/azakhary/humanoit/pull/204) | Merged · [e19bfef](https://github.com/azakhary/humanoit/commit/e19bfef7bdfdd4fdcf5b7374bf6eddbea12f73a7) | Strand shadows with clothed skin and makeup. |
+| Add local two-point piercing fit and jewelry clearance checks | [#205](https://github.com/azakhary/humanoit/pull/205) | Merged · [23e0eec](https://github.com/azakhary/humanoit/commit/23e0eec0c039604e78a6aab9fe24ea3725db7ee1) | Local two-point jewelry piercing fit. |
+| Add regional fit recipes to public build validation | [#206](https://github.com/azakhary/humanoit/pull/206) | Merged · [113c41d](https://github.com/azakhary/humanoit/commit/113c41d567c603d2d7699b1ba068c011ddf38929) | Regional fit recipes and public CI coverage. |
+| Preserve collar alpha coverage during mip filtering | [#212](https://github.com/azakhary/humanoit/pull/212) | Merged · [87f7e9d](https://github.com/azakhary/humanoit/commit/87f7e9ddb824d185d4e0f401857536dd79988109) | Masked collar pigment across mip filtering. |
+| Preserve layered depth precision in distant perspective views | [#213](https://github.com/azakhary/humanoit/pull/213) | Merged · [a4b80c7](https://github.com/azakhary/humanoit/commit/a4b80c74e5023cc324a4b94186b3ced8ff6533e2) | Layered depth precision at distance. |
+| Register raised fingernail plates to actual nail-bed contours | [#214](https://github.com/azakhary/humanoit/pull/214) | Merged · [b1a6deb](https://github.com/azakhary/humanoit/commit/b1a6deb1a5431eb3060644afab9a97ac8977c24b) | Raised fingernail plate alignment. |
+| Preserve source shape for opt-in rigid project props and footwear | [#221](https://github.com/azakhary/humanoit/pull/221) | Open · [4b38ae4](https://github.com/azakhary/humanoit/pull/221/commits/4b38ae436137e1aa1a109860804c7906969a6cb7) | Opt-in source shape for project props and footwear. ([issue #180](https://github.com/azakhary/humanoit/issues/180)) |
+| Preserve fitted scalp groom Alembic export parity | [#225](https://github.com/azakhary/humanoit/pull/225) | Open · [038a062](https://github.com/azakhary/humanoit/pull/225/commits/038a062b837d7215a291e697e13f25eb200ed839) | Fitted scalp groom Alembic parity; receiving Unreal importer not verified. |
+| Minimize photo metadata in Hair Studio cloud references | [#227](https://github.com/azakhary/humanoit/pull/227) | Open · [14ae6c9](https://github.com/azakhary/humanoit/pull/227/commits/14ae6c96c04b0e5b307f4d99b71a9f1b6f14192c) | Hair Studio explicit cloud metadata minimization; wizard storage and direct provider API outside scope. |
+
+Merged means accepted upstream, not proof of a distributed package, local deployment or runtime compatibility. The full 52-repository catalog verification date remains 2026-12-28. Tool maturity and licensing are independent of contribution status.
+
+<!-- END GENERATED UPSTREAM CONTRIBUTIONS -->
 
 ## Contribute and discover
 
