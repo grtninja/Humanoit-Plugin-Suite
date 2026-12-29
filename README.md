@@ -107,7 +107,7 @@ These are original utility surfaces in this repository, separate from the upstre
 
 ### GLB Embedded PNG Image Patch
 
-`tools/glb-image-patch.py` is a standard-library-only, offline GLB 2 utility. It inspects embedded image indices, MIME types, SHA256 digests and lengths, and reports whether each image can be replaced safely, including recognized texture, material-slot and direct extension references. `compare` reports image digest changes by index; the optional non-image bufferView digest multiset is a conservative byte comparison, **not semantic rig parity**.
+`tools/glb-image-patch.py` is a standard-library-only, offline GLB 2 utility. It inspects embedded image indices, MIME types, SHA256 digests and lengths, and reports whether each image can be replaced safely, including recognized texture, material-slot and direct extension references. `compare` reports image digest changes by index; if either present image has no readable digest, it reports `uncomparable` rather than asserting equality or inequality, with per-side inspection reasons. Added or removed indices remain explicit. The optional non-image bufferView digest multiset is a conservative byte comparison, **not semantic rig parity**.
 
 ```sh
 python tools/glb-image-patch.py inspect model.glb

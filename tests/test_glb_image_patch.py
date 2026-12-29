@@ -238,6 +238,44 @@ class GlbImagePatchTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["image_counts"]["removed"], 1)
 
+    def test_compare_unreadable_images_are_never_equal_and_reasons_survive(self):
+        other = self.root / "other.glb"
+        unreadable = make_glb(images=[{"uri": "external.png", "mimeType": "image/png"}])
+        readable = make_glb()
+        for left_bytes, right_bytes in ((unreadable, unreadable),
+                                        (readable, unreadable),
+                                        (unreadable, readable)):
+            with self.subTest(left_readable=left_bytes == readable,
+                              right_readable=right_bytes == readable):
+                self.source.write_bytes(left_bytes)
+                other.write_bytes(right_bytes)
+                result = self.run_cli("compare", self.source, other)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = json.loads(result.stdout)
+                self.assertEqual(report["image_counts"]["same"], 0)
+                self.assertEqual(report["image_counts"]["changed"], 0)
+                self.assertEqual(report["image_counts"]["uncomparable"], 1)
+                entry = report["images"][0]
+                self.assertEqual(entry["status"], "uncomparable")
+                for side, source in (("left", left_bytes), ("right", right_bytes)):
+                    if source == unreadable:
+                        self.assertIsNone(entry[side + "_sha256"])
+                        self.assertTrue(entry[side + "_reasons"])
+                    else:
+                        self.assertEqual(entry[side + "_sha256"], mod.sha256(png()))
+
+    def test_compare_equal_known_image_digests_remain_same(self):
+        other = self.root / "other.glb"
+        other.write_bytes(make_glb())
+        result = self.run_cli("compare", self.source, other)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["image_counts"]["same"], 1)
+        self.assertEqual(report["image_counts"]["uncomparable"], 0)
+        self.assertEqual(report["images"][0]["status"], "same")
+        self.assertEqual(report["images"][0]["left_reasons"], [])
+        self.assertEqual(report["images"][0]["right_reasons"], [])
+
     def test_patch_same_size_preserves_json_and_all_bytes_outside_allocation(self):
         replacement = png(payload=b"other")
         self.assertEqual(len(replacement), len(png()))

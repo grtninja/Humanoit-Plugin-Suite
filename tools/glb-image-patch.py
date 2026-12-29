@@ -540,7 +540,7 @@ def compare(left, right, include_nonimage=False):
     b = image_report(right)
     changes = []
     max_count = max(len(a), len(b))
-    counts = {"same": 0, "changed": 0, "added": 0, "removed": 0}
+    counts = {"same": 0, "changed": 0, "added": 0, "removed": 0, "uncomparable": 0}
     for index in range(max_count):
         old = a[index] if index < len(a) else None
         new = b[index] if index < len(b) else None
@@ -548,7 +548,10 @@ def compare(left, right, include_nonimage=False):
             status = "added"
         elif new is None:
             status = "removed"
-        elif old.get("sha256") == new.get("sha256") and old.get("mimeType") == new.get("mimeType"):
+        elif old.get("sha256") is None or new.get("sha256") is None:
+            # An unavailable digest is not evidence of equality or inequality.
+            status = "uncomparable"
+        elif old["sha256"] == new["sha256"] and old.get("mimeType") == new.get("mimeType"):
             status = "same"
         else:
             status = "changed"
@@ -557,7 +560,9 @@ def compare(left, right, include_nonimage=False):
                         "left_sha256": old.get("sha256") if old else None,
                         "right_sha256": new.get("sha256") if new else None,
                         "left_length": old.get("length") if old else None,
-                        "right_length": new.get("length") if new else None})
+                        "right_length": new.get("length") if new else None,
+                        "left_reasons": old.get("reasons", []) if old else [],
+                        "right_reasons": new.get("reasons", []) if new else []})
     report = {"images": changes, "image_counts": counts}
     if include_nonimage:
         left_views, right_views = _nonimage_digests(left), _nonimage_digests(right)
