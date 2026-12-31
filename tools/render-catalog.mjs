@@ -82,6 +82,25 @@ const statusRows=contributions.map(item=>{
   return '| '+clean(item.title)+' | [#'+number+']('+prUrl(number)+') | '+(item.state==='merged'?'Merged':'Open')+
     ' · ['+item.commit.slice(0,7)+']('+evidence+') | '+clean(item.note)+issue+review+' |';
 });
+// Keep other contributors' PRs and proposal issues distinct from Forgekeeper's own work.
+const workflows=manifest.upstreamWorkflows;
+if(!Array.isArray(workflows)||!workflows.length)throw new Error('Missing upstream workflow records');
+const contributionNumbers=new Set(contributions.map(item=>item.number));
+let lastWorkflow=0;
+const workflowRows=workflows.map(item=>{
+  if(!Number.isSafeInteger(item.number)||item.number<=lastWorkflow||contributionNumbers.has(item.number)||
+     typeof item.author!=='string'||!/^[A-Za-z0-9-]+$/.test(item.author)||item.author.toLowerCase()==='grtninja')
+    throw new Error('Invalid or unattributed upstream workflow: '+item.number);
+  lastWorkflow=item.number;
+  const isProposal=item.kind==='issue'&&item.state==='proposal'&&item.commit===undefined;
+  const isPR=item.kind==='pr'&&['open','merged','closed-unmerged'].includes(item.state)&&hash(item.commit);
+  if(!isProposal&&!isPR)throw new Error('Invalid upstream workflow state or evidence: '+item.number);
+  const url=isProposal?host+'/issues/'+item.number:prUrl(item.number);
+  const evidence=isProposal?'Proposal (open issue; no implementation commit)':
+    ({open:'Open PR',merged:'Merged', 'closed-unmerged':'Closed, not merged'})[item.state]+' – ['+item.commit.slice(0,7)+']('+
+    (item.state==='merged'?commitUrl(item.commit):url+'/commits/'+item.commit)+')';
+  return '| '+clean(item.title)+' | [@'+item.author+'](https://github.com/'+item.author+') | [#'+item.number+']('+url+') | '+evidence+' | '+clean(item.note)+' |';
+});
 const catalogPR=contributions.find(item=>item.number===203&&item.state==='merged');
 if(!catalogPR)throw new Error('Missing merged catalog provenance');
 const statusBegin='<!-- BEGIN GENERATED UPSTREAM CONTRIBUTIONS -->',statusEnd='<!-- END GENERATED UPSTREAM CONTRIBUTIONS -->';
@@ -90,6 +109,9 @@ const statusBlock=[statusBegin,'### Upstream catalog and contributions','',
   '**'+snapshot.checkedOn+' upstream snapshot:** ['+'main '+snapshot.main.slice(0,7)+']('+commitUrl(snapshot.main)+') and ['+'dev '+snapshot.dev.slice(0,7)+']('+commitUrl(snapshot.dev)+') declare source version **'+snapshot.version+'**. Matching GitHub version tag: '+(snapshot.releaseTagVerified?'verified':'not observed')+'; published release record: '+(snapshot.releaseRecordVerified?'verified':'not observed')+'. The original recipe compatibility baseline remains '+clean(manifest.host.baseline)+'; the source version observation is not a compatibility or installed-build claim.','',
   '**'+merged+' merged, '+open+' open** contributions at this snapshot. Merged rows were verified in both checked branches; open rows link to their exact PR heads.','',
   '| Contribution | Upstream PR | State / immutable commit | Scope / evidence |','|---|---|---|---|',...statusRows,'',
+  '#### Relevant upstream workflows from other contributors','',
+  'These are separately attributed host capabilities and proposals, not Forgekeeper contributions or installed adapters. Open PR heads and proposal issues are reference-only; merged entries were checked in both branches.','',
+  '| Workflow | Contributor | Upstream | State / evidence | Boundary |','|---|---|---|---|---|',...workflowRows,'',
   'Merged means accepted upstream, not proof of a distributed package, local deployment or runtime compatibility. The original catalog verification date remains '+manifest.catalogMeta.verifiedPublicOn+'; later reviewed additions carry individual dated pins. Tool maturity and licensing are independent of contribution status.','',statusEnd].join('\n');
 const sa=readme.indexOf(statusBegin),sb=readme.indexOf(statusEnd);
 if(sa<0||sb<sa||readme.indexOf(statusBegin,sa+1)>=0||readme.indexOf(statusEnd,sb+1)>=0)
@@ -97,8 +119,8 @@ if(sa<0||sb<sa||readme.indexOf(statusBegin,sa+1)>=0||readme.indexOf(statusEnd,sb
 readme=readme.slice(0,sa)+statusBlock+readme.slice(sb+statusEnd.length);
 if(process.argv.includes('--check')){
   if(readme!==read('README.md'))throw new Error('README catalog out of sync; run node tools/render-catalog.mjs');
-  console.log('Verified '+rows.length+' public README rows, exact manifest coverage, no duplicate projects, and '+contributions.length+' upstream contribution records.');
+  console.log('Verified '+rows.length+' public README rows, exact manifest coverage, no duplicate projects, and '+contributions.length+' upstream contribution records and '+workflows.length+' separately attributed workflow records.');
 }else{
   writeFileSync(new URL('README.md',root),readme);
-  console.log('Updated '+rows.length+' public README table rows and '+contributions.length+' upstream contribution records.');
+  console.log('Updated '+rows.length+' public README table rows and '+contributions.length+' upstream contribution records and '+workflows.length+' separately attributed workflow records.');
 }
