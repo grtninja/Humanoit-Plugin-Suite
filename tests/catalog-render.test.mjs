@@ -116,3 +116,30 @@ test('new reviewed entries retain immutable pins and separate verification date'
   assert.notEqual(result.status,0);
   assert.match(result.stderr,/Invalid source review/);
 });
+
+test('upstream workflow authors and proposal boundaries are generated independently',t=>{
+  const {manifest,save,run,temp}=fixture(t);
+  assert.equal(run('--check').status,0);
+  const readme=readFileSync(join(temp,'README.md'),'utf8');
+  assert.match(readme,/Relevant upstream workflows from other contributors/);
+  assert.match(readme,/#257\]\(https:\/\/github\.com\/azakhary\/humanoit\/issues\/257\) \| Proposal \(open issue; no implementation commit\)/);
+  assert.match(readme,/#258\]\(https:\/\/github\.com\/azakhary\/humanoit\/pull\/258\) \| Open PR/);
+  assert.match(readme,/#150\]\(https:\/\/github\.com\/azakhary\/humanoit\/pull\/150\) \| Closed, not merged/);
+  assert.match(readme,/@8Maverik8/);
+  const index=manifest.upstreamWorkflows.findIndex(item=>item.number===257);
+  manifest.upstreamWorkflows[index].commit='a'.repeat(40);
+  save(manifest);
+  assert.notEqual(run('--check').status,0);
+  assert.match(run('--check').stderr,/Invalid upstream workflow state or evidence/);
+});
+
+test('workflow rows reject false attribution, duplicate contribution IDs and non-immutable evidence',t=>{
+  const {manifest,save,run}=fixture(t);
+  for(const patch of [{author:'grtninja'},{number:manifest.upstreamContributions[0].number},{commit:'main'},{state:'proposal'}]){
+    const clone=structuredClone(manifest);
+    Object.assign(clone.upstreamWorkflows[0],patch);
+    save(clone);
+    assert.notEqual(run('--check').status,0);
+    assert.match(run('--check').stderr,/Invalid .*upstream workflow/);
+  }
+});

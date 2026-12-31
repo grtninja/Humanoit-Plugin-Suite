@@ -4,10 +4,10 @@
     "repository": "https://github.com/azakhary/humanoit",
     "baseline": "1.4.0",
     "sourceSnapshot": {
-      "checkedOn": "2026-12-29",
-      "version": "1.5.0",
-      "main": "c4ebe8837b0713fc2cd6ee58fae908f007265278",
-      "dev": "c4ebe8837b0713fc2cd6ee58fae908f007265278",
+      "checkedOn": "2026-12-31",
+      "version": "1.7.0",
+      "main": "959065747c8c8a414a30b73dd648870ffa357086",
+      "dev": "959065747c8c8a414a30b73dd648870ffa357086",
       "releaseTagVerified": false,
       "releaseRecordVerified": false
     }
@@ -96,7 +96,8 @@
         "blender/blender",
         "Comfy-Org/ComfyUI"
       ],
-      "status": "adapter-candidate"
+      "status": "adapter-candidate",
+      "notes": "ComfyUI remains an external adapter candidate. Upstream issue #257 proposes provider contracts; no approved or merged ComfyUI mesh provider is established."
     },
     {
       "id": "rig-motion",
@@ -133,8 +134,8 @@
       "projects": [
         "azakhary/humanoit"
       ],
-      "status": "upstream-pr",
-      "notes": "PR #195 remains open and its current diff is synthetic-only. The model reader, vendor runtime and loading path were removed from the proposed upstream change. Model use is separate and publisher permission and Companion packaging remain unestablished."
+      "status": "upstream-merged",
+      "notes": "PR #195 merged into 1.7.0 source. Synthetic-only deterministic comparison; model reader, vendor runtime and loading route are not included. Model terms and Companion packaging remain separate."
     },
     {
       "id": "related-editors",
@@ -380,7 +381,7 @@
     "Comfy-Org/ComfyUI": {
       "name": "ComfyUI",
       "purpose": "Node-based local image and model workflows.",
-      "role": "Adapter candidate; workflow/model terms separate",
+      "role": "Adapter candidate; #257 provider proposal only; workflow/model terms separate",
       "license": "GPL-3.0"
     },
     "vrm-c/vrm-specification": {
@@ -562,15 +563,15 @@
     {
       "number": 195,
       "title": "Add opt-in synthetic viewport comparison and lifecycle checks",
-      "state": "open",
-      "commit": "b291f57a2677d5457a6fc33eed97541b348a559c",
+      "state": "merged",
+      "commit": "8ada2c9063d1731d3ee03f2b4f0e2e6fa10dfaf3",
       "note": "Synthetic-only deterministic viewport comparison; no model reader, vendor runtime or loading route."
     },
     {
       "number": 199,
       "title": "Preserve imported garment textures up to 4K",
-      "state": "open",
-      "commit": "bc071665e9f43229d2f08e13a5eb41660c50f1a1",
+      "state": "merged",
+      "commit": "00ad3f138d25b0ae46daadfc6268d9c0ee87cc57",
       "note": "4K map fidelity, pixel-only metadata handling and total decoded texture budget; maintainer reported 44 focused tests on the 1.5.0 tree with local character packages installed; broader clothing suite not rerun.",
       "reviewComment": 8189912129
     },
@@ -647,24 +648,237 @@
     {
       "number": 221,
       "title": "Preserve source shape for opt-in rigid project props and footwear",
-      "state": "open",
-      "commit": "4b38ae436137e1aa1a109860804c7906969a6cb7",
+      "state": "merged",
+      "commit": "d11f65392867c16f296e7dc2309ccde8dfc7e8a6",
       "note": "Opt-in source shape for project props and footwear.",
       "relatedIssue": 180
     },
     {
       "number": 225,
       "title": "Preserve fitted scalp groom Alembic export parity",
-      "state": "open",
-      "commit": "038a062b837d7215a291e697e13f25eb200ed839",
+      "state": "merged",
+      "commit": "90b2b29597e0904216ee8c29e2a9937d0fddf53e",
       "note": "Fitted scalp groom Alembic parity; receiving Unreal importer not verified."
     },
     {
       "number": 227,
       "title": "Minimize photo metadata in Hair Studio cloud references",
-      "state": "open",
-      "commit": "14ae6c96c04b0e5b307f4d99b71a9f1b6f14192c",
+      "state": "merged",
+      "commit": "6cf1cbe8920435e230d05302aa8eb84afb35f0b0",
       "note": "Hair Studio explicit cloud metadata minimization; wizard storage and direct provider API outside scope."
+    },
+    {
+      "number": 239,
+      "title": "Articulated accessory workshop",
+      "state": "merged",
+      "commit": "6763d01de61d1c5ca6876953ad1dca1e498eab7c",
+      "note": "Rigid pieces, joint chains and branching skins attached to existing character bones; saves and exports authored rig weights. Existing geometry-only export boundary preserved; separate weighted project garment path belongs to upstream #235."
+    },
+    {
+      "number": 240,
+      "title": "Add lightweight issue and pull request triage labels",
+      "state": "merged",
+      "commit": "fceff150020df89bfe08a197641feb477886e73e",
+      "note": "Issue-form defaults and contributor triage guidance; no new CI job, credentials, or changed review/merge rules."
+    }
+  ],
+  "upstreamWorkflows": [
+    {
+      "number": 150,
+      "kind": "pr",
+      "author": "kangig94",
+      "title": "GNM body integration",
+      "state": "closed-unmerged",
+      "commit": "285976bde881c7ed7f43393cf6bb69b3fb923edd",
+      "note": "Closed without merge; independent GNM reference is not a native host body."
+    },
+    {
+      "number": 222,
+      "kind": "pr",
+      "author": "JS190-prog",
+      "title": "Layered short-crop hairline",
+      "state": "merged",
+      "commit": "5b465960246ea40d736e2c3441a30f6b61ed5c64",
+      "note": "Native hairstyle refinement."
+    },
+    {
+      "number": 223,
+      "kind": "pr",
+      "author": "JS190-prog",
+      "title": "Crown, lower-face and ear controls",
+      "state": "merged",
+      "commit": "8ca8265374dff841d2e7efe54efb9f19a3e025b2",
+      "note": "Native anatomy controls; not an external body provider."
+    },
+    {
+      "number": 224,
+      "kind": "pr",
+      "author": "JS190-prog",
+      "title": "Outer-eye liner wing",
+      "state": "merged",
+      "commit": "18c8c26129e055e84cb43b0dd045ad2d0be954fc",
+      "note": "Native makeup authoring."
+    },
+    {
+      "number": 230,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "Local MetaHuman body and face import",
+      "state": "merged",
+      "commit": "d092722de35e9a84beb468b3a38eacb3d9edfa48",
+      "note": "Editable uncompressed packages, source notices retained on export; separately licensed input assets remain user-supplied."
+    },
+    {
+      "number": 231,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "Face/body specular maps",
+      "state": "merged",
+      "commit": "0bb6bca87f38038d6ebdc0eb5ccf31fea0e36ba5",
+      "note": "Native viewport specular texture controls and project persistence."
+    },
+    {
+      "number": 233,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "Reopen projects from local store after refresh",
+      "state": "merged",
+      "commit": "f90747775f0cddc3e8f74a2ca77a414596584d6a",
+      "note": "Local project lifecycle fix."
+    },
+    {
+      "number": 234,
+      "kind": "pr",
+      "author": "sep-zxy",
+      "title": "Partial folder-import recovery",
+      "state": "merged",
+      "commit": "41dfb5b76e154da1bc4a1664037605a73f37cb11",
+      "note": "Retain readable projects when one selected file disappears."
+    },
+    {
+      "number": 235,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "Weighted project garments",
+      "state": "merged",
+      "commit": "c02a580433086d64fa4853edddc3edfd753a1d24",
+      "note": "Compatible wearer fitting and pose following via imported bone weights; not a generic cloth simulation engine."
+    },
+    {
+      "number": 238,
+      "kind": "pr",
+      "author": "santoshtanugula",
+      "title": "Sewn dress shirt",
+      "state": "merged",
+      "commit": "3f98cd58b620a40e998f9b0f997b1009ac7da999",
+      "note": "Native editable garment pattern fitted to wearer; jacket is separately proposed in #263."
+    },
+    {
+      "number": 241,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "Larger local MetaHuman packages",
+      "state": "merged",
+      "commit": "7762eb8d147371b0b7caaaab0433fcde723051fc",
+      "note": "Up to 1 GB on devices reporting sufficient memory; conservative limit when memory is unknown."
+    },
+    {
+      "number": 242,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "MetaHuman clothing/material import",
+      "state": "merged",
+      "commit": "99b136d374e144a4aca68ae03f646bcbfd996063",
+      "note": "Fitted weighted clothing and material maps from user-supplied packages; not a bundled asset library."
+    },
+    {
+      "number": 248,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "MetaHuman editable eye settings",
+      "state": "merged",
+      "commit": "8dbd9c001422017521ab984e82b2dcb525542ede",
+      "note": "Native eye settings carried through import."
+    },
+    {
+      "number": 250,
+      "kind": "pr",
+      "author": "Leviathan2439",
+      "title": "HDRI backgrounds and environment lighting",
+      "state": "merged",
+      "commit": "0cfe4e3f982107d11c1cf6ecc2593abebb2540a9",
+      "note": "Native scene backgrounds/environment lighting; verify third-party HDRI rights."
+    },
+    {
+      "number": 251,
+      "kind": "pr",
+      "author": "azakhary",
+      "title": "Humanoit 1.7.0 source release",
+      "state": "merged",
+      "commit": "959065747c8c8a414a30b73dd648870ffa357086",
+      "note": "Maintainer reports public suite 1,097 passed/7 skipped and platform builds plus audits. No matching GitHub version tag or published release record observed; not a local runtime acceptance."
+    },
+    {
+      "number": 252,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "MetaHuman notice through partial fits",
+      "state": "open",
+      "commit": "75380d672b7f6bba28f516f313b0b65f5784636c",
+      "note": "Proposed retention of original source notice where imported shape survives a partial fit."
+    },
+    {
+      "number": 253,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "Compressed MetaHuman package support",
+      "state": "open",
+      "commit": "981c7e2111492373ed3ea375e59bca5b194a8810",
+      "note": "Proposes user-selected, exact verified Oodle library from local Unreal installation; not redistributed, downloaded, installed or merged."
+    },
+    {
+      "number": 257,
+      "kind": "issue",
+      "author": "ianscrivener",
+      "title": "Replaceable image and mesh providers",
+      "state": "proposal",
+      "note": "Separate image and resumable mesh contracts; ComfyUI GLB pipeline discussed, no approved adapter implementation. Await upstream maintainer decision. Existing providers remain unchanged."
+    },
+    {
+      "number": 258,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "Display and save imported strands",
+      "state": "open",
+      "commit": "ba212260674ed4f81967862671c953de5654360c",
+      "note": "Display, fit and save strands only; by itself no user import path. No strand export; visible imported strands block model export unless hidden/covered, as described in PR."
+    },
+    {
+      "number": 259,
+      "kind": "pr",
+      "author": "8Maverik8",
+      "title": "MetaHuman hairstyle importer",
+      "state": "open",
+      "commit": "da64c03b32c9d9d6e6c088c45a3af3a6039cc295",
+      "note": "Stacked on #258; imports and fits the worn hairstyle from uncompressed package. Compressed packages need #253. Missing/ambiguous variants remain skipped; no actual strand export."
+    },
+    {
+      "number": 263,
+      "kind": "pr",
+      "author": "santoshtanugula",
+      "title": "Sewn two-button suit jacket",
+      "state": "open",
+      "commit": "54dce8880fcc68a6e69dc9cf44607c8316cb03d4",
+      "note": "Editable notched lapels, collar, vent and two-piece sleeves; pattern fit settings. Proposed successor to merged dress shirt #238, not a shipped library item."
+    },
+    {
+      "number": 264,
+      "kind": "pr",
+      "author": "cangen185-sudo",
+      "title": "Mirrored GLB front-face winding",
+      "state": "open",
+      "commit": "9f0c5d38f8ffdce660c663d0955f75e7838be3db",
+      "note": "Proposed negative world determinant winding correction before texture index copying. Synthetic reflection regressions; joint-space reflections outside scope. Not a merged GLB importer fix."
     }
   ]
 }
